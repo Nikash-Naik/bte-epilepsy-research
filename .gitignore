@@ -218,3 +218,26 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Data: never committed (licence + size)
+data/
+*.edf
+*.bdf
+*.fif
+*.parquet
+*.h5
+*.npy
+*.npz
+
+# Model weights and checkpoints
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+checkpoints/
+models/
+
+# Environment and secrets
+.env
+*.token
+.DS_Store
