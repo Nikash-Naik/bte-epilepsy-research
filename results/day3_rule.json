@@ -1,0 +1,42 @@
+{
+  "purpose": "Day-3 rule choosing the strongest model. Written and committed BEFORE the probe is run; not to be changed after seeing results.",
+  "written_on": "2026-10-27",
+  "model_under_test": "CBraMod (braindecode/cbramod-pretrained), frozen; linear probe on its embeddings",
+  "decision": {
+    "metric": "median of per-patient window AUROCs over the 8 held-out test patients",
+    "threshold": 0.70,
+    "pass_if": "median >= 0.70 (exactly 0.70 passes)",
+    "if_pass": "strongest model = CBraMod + linear probe",
+    "if_fail": "strongest model = EEGNet (braindecode), as pre-specified in the proposal",
+    "also_reported_not_used_to_decide": ["pooled AUROC over all test windows", "each per-patient AUROC"]
+  },
+  "why_median_of_per_patient": [
+    "Matches the proposal: the main study scores each patient separately (one data point = one patient), so the probe is judged the way the model will be used.",
+    "Every test patient counts equally; seizure time is very uneven (patient 090 alone holds about a fifth of pilot seizure time), so a pooled AUROC would mostly reflect a few seizure-heavy patients.",
+    "Pooled AUROC also rewards separating one patient's background from another patient's seizures, which is not within-patient detection.",
+    "The median is not thrown off by one unusual patient."
+  ],
+  "known_weakness": "With 8 test patients the median is noisy, and patients with few seizure windows (e.g. 108, 16 s of seizure) give unstable per-patient AUROCs.",
+  "patients": {
+    "pool": "the 20 pilot patients (results/pilot_patients.csv) that are downloaded, have >= 2 seizures, and a single left or right montage",
+    "why_same_side_only": "Excludes generalized (BTEleft + BTEright) and side-switching patients so the two channels mean the same thing for every patient: one same-side behind-the-ear channel and one cross-head channel.",
+    "limitation": "Says nothing about CBraMod on generalized-montage patients, who are in the main study.",
+    "split_rule": "Sort by total seizure seconds (descending, ties by patient ID); in each consecutive block of 5 assign train, test, train, test, train.",
+    "train": ["090", "004", "091", "053", "046", "031", "110", "063", "120", "007", "013", "041"],
+    "test": ["082", "037", "111", "106", "050", "036", "105", "108"],
+    "train_summary": {"patients": 12, "seizures": 42, "seizure_seconds": 3536, "left": 7, "right": 5},
+    "test_summary": {"patients": 8, "seizures": 20, "seizure_seconds": 1705, "left": 4, "right": 4}
+  },
+  "windows": {
+    "length_s": 2,
+    "hop_s": 1,
+    "filters": "0.5-40 Hz band-pass, 50 Hz notch",
+    "dropped": ["impd", "flat", "saturated"],
+    "label": "seizure if the window midpoint is inside an annotated seizure",
+    "background_per_seizure_window": 10,
+    "background_minimum_per_run": 50,
+    "background_sampling_seed": 0
+  },
+  "probe": "StandardScaler + LogisticRegression(class_weight='balanced', max_iter=2000), fit on train patients only",
+  "leakage_check": "If any AUROC > 0.95, assume leakage and investigate before accepting."
+}
