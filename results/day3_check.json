@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-27",
+  "commit": "b4e098f857a1a2bf0488831a05ebb3383c013521",
+  "run_on": "Colab, Tesla T4; environment configs/requirements-colab.txt",
+  "model": "cbramod",
+  "checkpoint": "braindecode/cbramod-pretrained",
+  "train_patients": ["090", "004", "091", "053", "046", "031", "110", "063", "120", "007", "013", "041"],
+  "test_patients": ["082", "037", "111", "106", "050", "036", "105", "108"],
+  "n_windows": {"train": 31056, "train_seizure": 3508, "test": 21205, "test_seizure": 1705},
+  "bg_per_sz": 10,
+  "label_rule": "window midpoint inside seizure",
+  "decision_metric": "median of per-patient window AUROCs over the 8 held-out test patients",
+  "auroc_per_patient_median": 0.7808088167346852,
+  "threshold": 0.7,
+  "passed": true,
+  "chosen_strongest_model": "strongest model = CBraMod + linear probe",
+  "auroc_per_patient": {
+    "082": 0.684173625825751,
+    "037": 0.8779204653138581,
+    "111": 0.7099698688408365,
+    "106": 0.8818998211091233,
+    "050": 0.8516477646285339,
+    "036": 0.29656221303948577,
+    "105": 0.9386235506860972,
+    "108": 0.6671875
+  },
+  "auroc_pooled_reported_only": 0.7279678171291074,
+  "leakage_flag": false,
+  "rule_file": "results/day3_rule.json",
+  "notes": [
+    "Rule committed in b4e098f before this run; the run used that commit. The probe-despite-smoke-check-4 deviation was declared earlier in 53f25af (results/smoke.json).",
+    "5 of 8 test patients >= 0.70; 082 (0.68) and 108 (0.67, only 16 s of seizure) fall just short.",
+    "Patient 036 scores 0.30, well below chance: the probe ranks that patient's background above their seizures. Worth inspecting; it does not change the median-based decision.",
+    "Per-patient AUROC spreads widely (0.30 to 0.94): CBraMod embeddings separate seizures well for some patients and poorly for others on this montage.",
+    "Same-side montage only; performance on generalized-montage patients is untested."
+  ]
+}
