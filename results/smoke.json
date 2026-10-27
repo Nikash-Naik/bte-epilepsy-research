@@ -1,0 +1,59 @@
+{
+  "task": "Day-3 smoke test: does a frozen EEG foundation model accept 2 behind-the-ear channels at 256 Hz?",
+  "date": "2026-10-27",
+  "run_on": "Colab, Tesla T4 (identical numbers on a local CPU dry run, 2026-10-24)",
+  "script": "scripts/smoke_test.py",
+  "data": {
+    "patient": "120",
+    "patient_source": "results/pilot_patients.csv (never eligible at k=1; outside every analysis group)",
+    "channels": ["BTEleft SD", "CROSStop SD"],
+    "native_sfreq_hz": 256,
+    "windows": "2 s, 1 s hop, 0.5-40 Hz band-pass, 50 Hz notch; impd/flat/saturated dropped",
+    "n_seizure_windows": 32,
+    "n_background_windows": 32,
+    "sampling_seed": 0
+  },
+  "acceptance_rule_written_beforehand": "A model accepts the input if all four checks pass: forward pass runs on (batch, 2, n_times); no NaNs; embeddings not constant across windows; seizure and background windows give visibly different embeddings (class-mean distance above the 95th percentile of 200 label shuffles).",
+  "models": [
+    {
+      "model": "CBraMod",
+      "checkpoint": "braindecode/cbramod-pretrained",
+      "model_sfreq_hz": 200,
+      "resampling": "256 -> 200 Hz (512 -> 400 samples per window)",
+      "scaling": "x / 100 (input in units of 100 uV)",
+      "channel_handling": "no channel names required (convolutional positional encoding)",
+      "input_shape": [64, 2, 400],
+      "embedding_shape": [64, 800],
+      "checks": {
+        "forward_pass": true,
+        "no_nans": true,
+        "not_constant": true,
+        "class_separation": {"distance": 6.3715, "null_95th": 9.8026, "pass": false}
+      },
+      "result": "3 of 4 checks pass; class separation fails"
+    },
+    {
+      "model": "BIOT",
+      "checkpoint": "braindecode/biot-pretrained-six-datasets-18chs",
+      "model_sfreq_hz": 200,
+      "channel_handling": "requires 18 learned tokens tied to named bipolar scalp derivations",
+      "checks": {"forward_pass": false},
+      "error": "size mismatch for encoder.channel_tokens.weight: checkpoint [18, 256], model [2, 256]",
+      "result": "fails: no honest mapping of behind-the-ear channels onto its scalp derivations",
+      "notes": "six-datasets checkpoint was pretrained on CHB-MIT training data"
+    }
+  ],
+  "other_models_screened": {
+    "EEGDINO": "loads with 2 channels but maps them by index onto learned slots for specific scalp electrodes; rejected as a silent mislabelling",
+    "LaBraM, EEGPT, SignalJEPA": "require standard 10-20 channel names; behind-the-ear channels have none",
+    "CodeBrain": "pretrained weights tied to 19 channels and 30 s windows",
+    "LUNA": "pretrained weights not available at the expected Hub location"
+  },
+  "deviation_declared_before_probe": {
+    "decision": "Proceed to the linear probe with CBraMod despite the failed class-separation check.",
+    "reason": "The proposal's model-selection rule is the probe AUROC >= 0.70 on held-out pilot patients. Check 4 is a weaker screen (one patient, 64 windows, class means only) that can miss separation a trained probe would find. CBraMod is the only screened model that accepts behind-the-ear channels without mislabelling them.",
+    "safeguard": "The probe's decision rule is written and committed in results/day3_rule.json before the probe is run; if AUROC < 0.70 the strongest model is EEGNet, as pre-specified.",
+    "declared_on": "2026-10-27, before any probe result"
+  },
+  "versions": {"python": "3.13.16", "torch": "2.11.0+cu130", "cuda": "13.0", "braindecode": "1.8.1"}
+}
