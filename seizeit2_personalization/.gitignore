@@ -1,0 +1,4 @@
+*.edf
+*.parquet
+data/
+__pycache__/
