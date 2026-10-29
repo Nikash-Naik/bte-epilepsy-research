@@ -119,9 +119,33 @@ def _check_4(rec, sz, folds, periods):
     b = expected[cols].sort_values(['patient_id', 'k', 'gap_h']).reset_index(drop=True)
     pd.testing.assert_frame_equal(a.fillna(''), b.fillna(''), check_dtype=False, check_exact=False, rtol=1e-9, atol=1e-9)
     for x in periods[periods.eligible].itertuples():
-        assert x.pers_last_run < x.test_first_run, 'overlapping P and T runs'
-        assert x.test_start_h + 1e-9 >= x.pers_end_h + x.gap_h, 'gap too short'
-        assert x.test_end_h > x.test_start_h, 'empty test period'
+        r = P.patient_recordings(rec, x.patient_id)
+        s = P.patient_seizures(sz, x.patient_id)
+        pers_runs = r[r.run <= int(x.pers_last_run)]
+        assert not pers_runs.empty, 'missing personalization recordings'
+        in_p = s[s.run <= int(x.pers_last_run)].merge(
+            r[['run', 'start_h']], on='run', how='left', validate='many_to_one'
+        )
+        assert not in_p.empty, 'missing personalization seizures'
+        last_seizure_end_h = float((
+            in_p.start_h + (in_p.onset_s + in_p.duration_s) / 3600.0
+        ).max())
+        expected_start_h = max(float(x.pers_end_h), last_seizure_end_h + float(x.gap_h))
+        assert abs(float(x.test_start_h) - expected_start_h) <= 1e-8, 'incorrect test start / gap anchor'
+        assert float(x.test_start_h) + 1e-9 >= last_seizure_end_h + float(x.gap_h), 'gap too short'
+        assert float(x.test_start_h) + 1e-9 >= float(x.pers_end_h), 'test overlaps personalization period'
+        assert int(x.test_first_run) > int(x.pers_last_run), 'overlapping P and T runs'
+        first_test = r[r.run == int(x.test_first_run)]
+        assert len(first_test) == 1, 'test first run missing'
+        first_test = first_test.iloc[0]
+        assert float(first_test.start_h) <= float(x.test_start_h) + 1e-8, 'test starts before first test run'
+        assert float(first_test.end_h) > float(x.test_start_h), 'test boundary outside first test run'
+        if hasattr(x, 'test_first_run_offset_s'):
+            expected_offset = (float(x.test_start_h) - float(first_test.start_h)) * 3600.0
+            assert abs(float(x.test_first_run_offset_s) - expected_offset) <= 1e-5, 'incorrect test offset'
+        test_runs = r[r.end_h > float(x.test_start_h) + 1e-9]
+        assert len(set(pers_runs.montage) | set(test_runs.montage)) == 1, 'montage changed across periods'
+        assert float(x.test_end_h) > float(x.test_start_h), 'empty test period'
 
 
 def _check_5(folds, fits):

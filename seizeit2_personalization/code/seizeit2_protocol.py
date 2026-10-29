@@ -6,7 +6,7 @@ parameters: changing them after the freeze is an exploratory deviation.
 INPUT SCHEMAS (build these from the BIDS annotation files; one row each):
 
 recordings.csv   patient_id, run, duration_s, montage
-    run          integer run number (run order is assumed to be time order; UNCONFIRMED)
+    run          integer run number (run order is chronological (author confirmed); gaps between runs unknown)
     duration_s   recordingDuration, in seconds
     montage      EEGMontage (electrode side) of that recording
 
@@ -91,14 +91,19 @@ def masked_intervals(r, s, k: int, margin_s: float = MASK_MARGIN_S) -> pd.DataFr
 
 
 def compute_period(rec: pd.DataFrame, sz: pd.DataFrame, pid, k: int, gap_h: float) -> dict:
-    """Protocol Sections 3-4 for one (patient, k, gap)."""
+    """Confirmed protocol: gap from final P_k seizure end, exact mid-run test start.
+
+    Times are cumulative recorded hours (not wall-clock hours).
+    A seizure qualifies as a test seizure only if its onset is at/after test_start_h.
+    """
     r = patient_recordings(rec, pid)
     s = patient_seizures(sz, pid)
     out = dict(
         patient_id=pid, k=k, gap_h=gap_h, eligible=False, reason="", n_seizures=len(s),
         montage=r["montage"].iloc[0] if len(r) else "",
         pers_first_run="", pers_last_run="", pers_end_h="",
-        test_first_run="", test_last_run="", test_start_h="", test_end_h="",
+        gap_anchor_h="", test_first_run="", test_last_run="",
+        test_start_h="", test_end_h="", test_first_run_offset_s="",
         n_test_seizures=0,
     )
     pp = personalization_period(r, s, k)
@@ -106,23 +111,44 @@ def compute_period(rec: pd.DataFrame, sz: pd.DataFrame, pid, k: int, gap_h: floa
         out["reason"] = "fewer_than_k_plus_1_seizures"
         return out
     last_run, pers_end_h = pp
-    out.update(pers_first_run=int(r["run"].iloc[0]), pers_last_run=last_run, pers_end_h=pers_end_h)
-    test = r[r["start_h"] >= pers_end_h + gap_h - 1e-9]
+    out.update(pers_first_run=int(r["run"].iloc[0]),
+               pers_last_run=last_run, pers_end_h=pers_end_h)
+
+    # Include all seizures in the entire run containing seizure k, including masked ones.
+    in_p = s[s["run"] <= last_run].merge(
+        r[["run", "start_h"]], on="run", how="left", validate="many_to_one")
+    seizure_ends_h = (in_p["start_h"] +
+                      (in_p["onset_s"] + in_p["duration_s"]) / 3600.0)
+    gap_anchor_h = float(seizure_ends_h.max())
+    test_start_h = max(float(pers_end_h), gap_anchor_h + gap_h)
+    out["gap_anchor_h"] = gap_anchor_h
+    out["test_start_h"] = test_start_h
+
+    # Include the run that CONTAINS the test boundary, not only later whole runs.
+    test = r[r["end_h"] > test_start_h + 1e-9].copy()
     if test.empty:
         out["reason"] = "no_test_recording_after_gap"
         return out
-    out.update(
-        test_first_run=int(test["run"].iloc[0]), test_last_run=int(test["run"].iloc[-1]),
-        test_start_h=float(test["start_h"].iloc[0]), test_end_h=float(test["end_h"].iloc[-1]),
-    )
-    n_test = int(s["run"].isin(test["run"]).sum())
-    out["n_test_seizures"] = n_test
-    if n_test == 0:
-        out["reason"] = "no_test_seizure_after_gap"
-        return out
-    pers_runs = r[r["run"] <= last_run]["montage"]
-    if set(pers_runs) | set(test["montage"]) != {pers_runs.iloc[0]}:
+    first = test.iloc[0]
+    out.update(test_first_run=int(first["run"]),
+               test_last_run=int(test["run"].iloc[-1]),
+               test_first_run_offset_s=max(0.0, (test_start_h - float(first["start_h"])) * 3600),
+               test_end_h=float(test["end_h"].iloc[-1]))
+
+    # All personalization and test runs must have the identical montage, with
+    # generalized treated as its own category (not an unknown or a wildcard).
+    pers_runs = r[r["run"] <= last_run]
+    if len(set(pers_runs["montage"]) | set(test["montage"])) != 1:
         out["reason"] = "electrode_side_changed"
+        return out
+
+    test_sz = s.merge(r[["run", "start_h"]], on="run", how="left", validate="many_to_one")
+    test_sz = test_sz[test_sz["run"].isin(test["run"])]
+    test_sz = test_sz[(test_sz["start_h"] + test_sz["onset_s"] / 3600.0)
+                      >= test_start_h - 1e-9]
+    out["n_test_seizures"] = len(test_sz)
+    if test_sz.empty:
+        out["reason"] = "no_test_seizure_after_gap"
         return out
     out["eligible"] = True
     return out
