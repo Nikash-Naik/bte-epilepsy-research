@@ -1,6 +1,6 @@
 # Protocol: time-ordered personalization curves for behind-the-ear EEG (SeizeIT2)
 
-**Status: DRAFT v0.1, NOT FROZEN.** Drafted 2026-10-24.
+**Status: DRAFT v0.2, NOT FROZEN.** Drafted 2026-10-24.
 **Primary analysis (43 patients at k=3): not run. No primary-cohort test period has been scored.**
 **Freeze date / git tag / external timestamp:** [TBD, filled in at freeze; see "Freeze procedure" at the end]
 
@@ -37,8 +37,8 @@ Everything is computed per patient, after sorting that patient's recordings by r
 - **Recorded time** = cumulative sum of `recordingDuration` over runs in run order. It is not clock time.
 - **Seizure k** = the k-th seizure in run order, by onset within run.
 - **Personalization period (P_k)** = every recording from the first up to and including the recording that contains seizure k.
-- **Gap** = recorded time elapsed since the **end of P_k**. `[DECISION]` The proposal says "after 6 or more cumulative hours following the last personalization seizure". Because P_k runs to the end of the recording containing seizure k, anchoring the gap at the end of P_k removes any overlap between the gap and P_k. The default is therefore: **gap is measured from the end of the P_k recording**. `people_left.csv` must use the same anchor, and the 43 / 28 / 37 / 27 counts must be re-derived under it before the freeze.
-- **Test period (T_k)** = every recording whose start is at least 6 recorded hours after the end of P_k. `[DECISION]` Gaps are applied at recording granularity: whole recordings are either in the gap (and unused by any variant) or in T_k. No recording is split.
+- **Gap anchor (team-confirmed 2026-10-28):** The gap is measured in cumulative **recorded EEG hours** from the **end of the last seizure within P_k**, not necessarily seizure k and not the end of the P_k recording. P_k includes the entire run containing seizure k; any later seizures in that same run are masked for personalization but still determine the gap anchor. Unrecorded time between runs does not count toward the gap.
+- **Test period (T_k; team-confirmed 2026-10-28):** Test begins at the exact recorded-time boundary `max(end of the run containing seizure k, end of the last seizure in P_k + gap_h)`. The boundary may fall **mid-run**; eligible windows begin at or after that boundary, subject to QC and other exclusions. Do not defer test start to the next complete recording. No personalization-period data may enter T_k.
 - **Gap sensitivity:** the same rule with 12 h and 24 h.
 - **Masked seizures:** seizures after seizure k that lie inside P_k, with a margin of 60 s on either side (Section 6).
 - **Native test period (primary).** The T_k defined above for each k. For the primary endpoint, k=3.
@@ -48,11 +48,11 @@ Everything is computed per patient, after sorting that patient's recordings by r
 
 A patient is eligible at k if all of the following hold:
 1. At least k+1 seizures.
-2. The same electrode side (`EEGMontage`) in P_k and T_k.
+2. **Montage consistency (team-confirmed 2026-10-28):** `EEGMontage` is treated as a three-category value: `left`, `right`, or `generalized`. `generalized` denotes the distinct BTEleft + BTEright two-lateral-channel montage described in the dataset README; it is neither interchangeable with `left`/`right` nor excluded as unknown. Every run in P_k **and every run contributing to T_k** must have the same montage value. Matching only the seizure-k run and a test-seizure run is insufficient.
 3. At least one seizure in T_k.
 4. No exclusion from the QC rules below removes all test seizures.
 
-**Expected eligibility** (from the proposal; must be recomputed under the gap anchor above): 43 patients at k=3 (6 h), 28 at k=5, 37 at 12 h, 27 at 24 h. **[TBD: replaced by actual counts from `people_left.csv`.]**
+**Eligibility reference (team-confirmed from `people_left.csv`, 2026-10-28):** k=1 at 6 h: 72; k=3 at 6 h: 43; k=5 at 6 h: 28; k=3 at 12 h: 37; k=3 at 24 h: 27. Reproduce these counts with the finalized implementation and QC exclusions before freeze.
 
 **QC exclusions.** Windows marked `impd`, and flat or saturated windows, are dropped and logged in `qc_log.csv`. A patient left with no test seizure after QC is dropped from the primary cohort. The reason is logged and the count reported.
 
