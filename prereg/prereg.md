@@ -29,3 +29,28 @@ personalization period and every test run must share one montage value.
 **1.6 Inclusion at k.** At least k+1 seizures, ≥ 1 seizure starting in the test period, and 1.5.
 
 **Resulting counts:** k=1: 72; k=3: **43**; k=5: 28; k=3 at 12 h: 37; k=3 at 24 h: 27.
+
+## 2. Strongest model (chosen by the day-3 rule, 2026-10-27)
+
+**2.1 Model.** CBraMod (`braindecode/cbramod-pretrained`, braindecode 1.8.1), kept frozen, with
+a linear probe on its 800-dimensional window embeddings. It is secondary to the feature model
+(LightGBM) and never replaces it.
+
+**2.2 How it was chosen.** The proposal names no specific foundation model. Screened in
+braindecode 1.8.1: CBraMod accepts the two behind-the-ear channels without channel names; BIOT,
+LaBraM, EEGPT and SignalJEPA require named scalp channels; EEGDINO loads only by mapping our
+channels onto scalp-electrode slots; CodeBrain and LUNA weights could not be used
+(`results/smoke.json`). CBraMod failed the smoke test's class-separation screen; proceeding to
+the probe was declared in commit `53f25af` before the probe ran. Rule (`results/day3_rule.json`,
+commit `b4e098f`): median per-patient AUROC on 8 held-out pilot patients ≥ 0.70, otherwise
+EEGNet. Result: 0.781 (`results/day3_check.json`, commit `7ddbc0a`). All day-3 patients are from
+`results/pilot_patients.csv` (never eligible at k=1).
+
+**2.3 Input.** The shared 2 s / 1 s-hop windows (0.5–40 Hz band-pass, 50 Hz notch; `impd`, flat
+and saturated windows dropped), resampled 256 → 200 Hz and divided by 100 (units of 100 µV).
+
+**2.4 Personalization.** Probe only; the encoder is never updated. The personalized probe starts
+from the patient's generic probe and continues training on generic plus patient data
+(`docs/decisions.md` W2-2). Learning rate and epochs are chosen by simulated personalization on
+training-fold patients, using nested generic probes that exclude the test fold (W2-3). [To be
+completed: the learning-rate and epoch grid.]

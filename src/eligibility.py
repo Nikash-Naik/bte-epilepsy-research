@@ -33,8 +33,16 @@ class Reading:
 
 def is_eligible(runs: pd.DataFrame, sz: pd.DataFrame, k: int, gap_h: float, r: Reading) -> bool:
     """runs, sz: one patient's rows from annotations.load_runs / load_seizures."""
+    return test_start(runs, sz, k, gap_h, r) is not None
+
+
+def test_start(runs: pd.DataFrame, sz: pd.DataFrame, k: int, gap_h: float, r: Reading = Reading()) -> float | None:
+    """Recorded-time second at which the test period starts, or None if the patient is ineligible.
+
+    The start is max(end of the run holding seizure k, gap mark) for the exact reading.
+    """
     if len(sz) < k + 1:
-        return False
+        return None
     sz = sz.sort_values("abs_onset_s")
     kth = sz.iloc[k - 1]
     pers_run = kth["run"]
@@ -55,19 +63,22 @@ def is_eligible(runs: pd.DataFrame, sz: pd.DataFrame, k: int, gap_h: float, r: R
     else:
         eligible_starts = later_runs.loc[later_runs["start_s"] >= gap_end, "start_s"]
         if eligible_starts.empty:
-            return False
+            return None
         start = eligible_starts.min()
+    start = max(start, pers_runs["end_s"].max())
     test_runs = later_runs[later_runs["end_s"] > start]
     test_sz = sz[(sz["run"] > pers_run) & (sz["abs_onset_s"] >= start)]
     if test_sz.empty:
-        return False
+        return None
 
     side_of = runs.set_index("run")["side"]
     if r.side == "seizures":
-        return bool((test_sz["run"].map(side_of) == side_of[pers_run]).any())
-    if r.side == "all_runs":
-        return pd.concat([pers_runs["side"], test_runs["side"]]).nunique() == 1
-    return True
+        ok = bool((test_sz["run"].map(side_of) == side_of[pers_run]).any())
+    elif r.side == "all_runs":
+        ok = pd.concat([pers_runs["side"], test_runs["side"]]).nunique() == 1
+    else:
+        ok = True
+    return float(start) if ok else None
 
 
 def eligible_patients(runs: pd.DataFrame, sz: pd.DataFrame, k: int, gap_h: float, r: Reading) -> list[str]:
