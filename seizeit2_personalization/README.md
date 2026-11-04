@@ -12,6 +12,7 @@ Code, frozen protocol and split lists only. No EEG, derived features or scores.
 | `code/seizeit2_protocol.py` | Period, gap, montage and eligibility rules |
 | `code/leak_checks.py` | Leak checks 1-8 for fit manifests |
 | `code/check_generic_runs.py` | Leak check for generic-model runs from their consumed-window manifest (fold isolation, run bounds, test-period rule) |
+| `code/score_primary.py` | Week 3: per-patient AUROC/AUPRC gains, paired t-test, patient bootstrap CI, `primary.json`; refuses primary-43 patients without `--allow-primary --prereg-tag` |
 | `code/validate_exact_leakage.py` | Annotation-level split/donor audit on real data |
 | `code/audit_ready.py` | Eligibility counts and pilot/primary overlap check |
 | `code/extract_seizures.py` | Builds `data_summary/seizures.csv` from `events.tsv` |
@@ -33,6 +34,17 @@ python code/audit_ready.py
 python code/tests/test_protocol_boundaries.py
 python code/tests/test_pipeline.py
 python code/tests/test_check_generic_runs.py
+python code/tests/test_score_primary.py   # needs scipy + scikit-learn
 ```
 
 The printed SHA-256 values must match `prereg.md` Section 14.
+
+## Score the pilot (Edward's exported predictions)
+
+```
+python code/score_primary.py --scores <pilot_predictions.csv.gz> --reference generic     --variants k1 background_only --confirmatory k1 --k 1 --gap 6     --recordings data_summary/recordings_exact.csv --splits splits_exact     --label "exploratory pilot, Group B" --out pilot_primary.json
+```
+
+Rename the score columns to match `--reference/--variants` if needed. Primary scoring (k=3) uses
+`--variants k3 ... --confirmatory k3 --k 3 --gap 6 --allow-primary --prereg-tag prereg-v1.1`
+and is run only after every Section 14 gate is cleared.
