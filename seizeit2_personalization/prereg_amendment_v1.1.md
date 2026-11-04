@@ -3,8 +3,8 @@
 **Amends:** `prereg.md` v1.0 (tag `prereg-v1.0`, 2026-11-02). v1.0 text is not edited; where this
 amendment conflicts with v1.0, this amendment applies once tagged `prereg-v1.1`.
 **Drafted:** 2026-11-04.
-**Status:** DRAFT. Tag only after (1) Edward's order-ignored pilot is reported (A11), and (2) the
-open items in A13 are resolved.
+**Status:** DRAFT. Edward's order-ignored pilot is reported (A11). Tag after the open items in
+A13 are resolved.
 
 **Pre-outcome statement.** As of drafting, no model has been scored on any primary-43 test
 period (team reports; `logs/access_log.md` rows 10, 13, 15, 20). Every change below was informed only
@@ -127,8 +127,11 @@ within [0.60, 0.97]. The full per-patient distribution is saved before scoring (
 
 - Shuffled-seizure diagnostic (6/29 evaluable; not gap-matched): reported as exploratory.
 - **Order-ignored (leave-one-seizure-in) k=1 analysis on the 29 Group B patients**, requested by
-  Kiran: reports order-ignored minus time-ordered mean AUROC gain. **Pending (Edward); this
-  amendment is tagged after it is reported.**
+  Kiran (reported; access log row 21). On identical windows in 25 patients, order-ignored minus
+  time-ordered mean AUROC gain = +0.0042 (exploratory 95% CI -0.0023 to +0.0115). Past-vs-future
+  comparison: 9 patients, -0.020 (CI -0.081 to +0.027). The pilot does not show that ignoring
+  time order inflates the gain, but it is small and imprecise. In the paper this is an exploratory
+  pilot result motivating the time-ordered design, not evidence about the primary cohort.
 - False-alarm characterization (Tanishq, `SeizeIT2/false_alarm/`).
 - Pilot observation to be tested by the preregistered controls, not a conclusion: at 5 FA/day,
   background-only recovered most of the k=1 event-level gain (22/45 vs 23/45; generic 17/45).
@@ -147,12 +150,13 @@ within [0.60, 0.97]. The full per-patient distribution is saved before scoring (
 ## A13. Open before tagging v1.1
 
 - [ ] W2-1 strict vs per-patient test-period rule (A8); Nikash's `--strict-test-periods` must
-      follow it.
+      follow it. `code/check_generic_runs.py` checks either rule on each generic run's
+      `consumed_windows.csv.gz` (G4).
 - [ ] Montage feature for the strongest model: append one-hot montage to the probe input, or
       feature model only?
 - [ ] Edward: confirm hyperparameters (A4), postprocessing code (A6), headroom numbers (A10),
       and whether `features_full/` covered any primary-43 patient.
-- [ ] Edward: order-ignored pilot reported (A11).
+- [x] Edward: order-ignored pilot reported (A11; access log row 21).
 - [ ] Nikash: update `docs/event_scorer_spec.md` (D7 and the postprocessing step) to match A6–A7;
       confirm the §2 tolerances.
 - [ ] Tag `prereg-v1.1`; external timestamp (mentor email or OSF) with SHA-256 of `prereg.md`,
