@@ -13,6 +13,7 @@ Code, frozen protocol and split lists only. No EEG, derived features or scores.
 | `code/leak_checks.py` | Leak checks 1-8 for fit manifests |
 | `code/check_generic_runs.py` | Leak check for generic-model runs from their consumed-window manifest (fold isolation, run bounds, test-period rule) |
 | `code/score_primary.py` | Week 3: per-patient AUROC/AUPRC gains, paired t-test, patient bootstrap CI, `primary.json`; refuses primary-43 patients without `--allow-primary --prereg-tag` |
+| `code/plot_per_patient.py` | Per-patient paired figure (generic vs personalized, gains with mean, CI, median) from `score_primary.py` output |
 | `code/validate_exact_leakage.py` | Annotation-level split/donor audit on real data |
 | `code/audit_ready.py` | Eligibility counts and pilot/primary overlap check |
 | `code/extract_seizures.py` | Builds `data_summary/seizures.csv` from `events.tsv` |

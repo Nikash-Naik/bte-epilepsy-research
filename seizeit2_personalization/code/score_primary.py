@@ -6,6 +6,7 @@ Implements prereg v1.0 Sections 8-9 (+ amendment v1.1 A5 for AUPRC):
   * confirmatory test (one variant, AUROC only): two-sided paired t-test, alpha 0.05
   * every gain: mean, median, SD, and a 95% percentile bootstrap CI over patients
     (10,000 resamples, seed 0)
+  * other-patient control: metric averaged over the two donor-seed columns per patient (--average)
   * outlier check: leave-one-patient-out influence on the mean (median and per-patient values
     are always reported)
 
@@ -153,15 +154,22 @@ def check_windows(df: pd.DataFrame, rec: pd.DataFrame, per: pd.DataFrame) -> dic
 
 # ---------- main computation ----------
 
-def per_patient(df: pd.DataFrame, reference: str, variants: list[str]) -> pd.DataFrame:
+def per_patient(df: pd.DataFrame, reference: str, variants: list[str],
+                averages: dict[str, list[str]] | None = None) -> pd.DataFrame:
+    """averages: name -> score columns whose per-patient METRICS are averaged (e.g. the two donor
+    seeds of the other-patient control, prereg v1.0 Section 6: 'averaged per patient')."""
+    averages = averages or {}
+    cols = [reference, *variants, *[c for cs in averages.values() for c in cs]]
     rows = []
     for pid, g in df.groupby("patient_id", sort=True):
         y = g["label"].to_numpy()
         row = {"patient_id": pid, "n_windows": len(g), "n_seizure_windows": int(y.sum())}
         for m, fn in METRICS.items():
-            for col in [reference, *variants]:
+            for col in dict.fromkeys(cols):
                 row[f"{m}_{col}"] = fn(y, g[col].to_numpy(dtype=float))
-            for v in variants:
+            for name, cs in averages.items():
+                row[f"{m}_{name}"] = float(np.mean([row[f"{m}_{c}"] for c in cs]))
+            for v in [*variants, *averages]:
                 row[f"{m}_gain_{v}"] = row[f"{m}_{v}"] - row[f"{m}_{reference}"]
         rows.append(row)
     return pd.DataFrame(rows).set_index("patient_id")
@@ -173,14 +181,20 @@ def load_scores(path: Path) -> pd.DataFrame:
     return pd.read_csv(path)
 
 
-def run(df: pd.DataFrame, reference: str, variants: list[str], confirmatory: str | None) -> tuple[dict, pd.DataFrame]:
-    need = ["patient_id", "run", "start_s", "label", reference, *variants]
+def run(df: pd.DataFrame, reference: str, variants: list[str], confirmatory: str | None,
+        averages: dict[str, list[str]] | None = None) -> tuple[dict, pd.DataFrame]:
+    averages = averages or {}
+    clash = set(averages) & {reference, *variants, *df.columns}
+    if clash:
+        raise SystemExit(f"--average names clash with columns/variants: {sorted(clash)}")
+    score_cols = list(dict.fromkeys([reference, *variants, *[c for cs in averages.values() for c in cs]]))
+    need = ["patient_id", "run", "start_s", "label", *score_cols]
     missing = [c for c in need if c not in df.columns]
     if missing:
         raise SystemExit(f"score file missing columns: {missing}")
     df = df[need].copy()
     df["patient_id"] = df["patient_id"].map(lambda p: p if str(p).startswith("sub-") else f"sub-{str(p).zfill(3)}")
-    if df[[reference, *variants]].isna().any().any():
+    if df[score_cols].isna().any().any():
         raise SystemExit("some windows lack a score for some model: test windows are not identical")
     if df.duplicated(["patient_id", "run", "start_s"]).any():
         raise SystemExit("duplicate (patient_id, run, start_s) windows")
@@ -191,9 +205,9 @@ def run(df: pd.DataFrame, reference: str, variants: list[str], confirmatory: str
     if len(bad):
         raise SystemExit(f"patients without both classes in the test windows (AUROC undefined; "
                          f"prereg Section 8 makes them ineligible): {sorted(bad.index)}")
-    pp = per_patient(df, reference, variants)
-    out: dict = {"reference": reference, "variants": {}}
-    for v in variants:
+    pp = per_patient(df, reference, variants, averages)
+    out: dict = {"reference": reference, "averaged_variants": averages, "variants": {}}
+    for v in [*variants, *averages]:
         out["variants"][v] = {m: summarize(pp[f"{m}_gain_{v}"]) for m in METRICS}
     if confirmatory:
         out["confirmatory"] = {"variant": confirmatory, "metric": "auroc",
@@ -218,6 +232,9 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True, help="JSON output; per-patient CSV written next to it")
     ap.add_argument("--allow-primary", action="store_true")
     ap.add_argument("--prereg-tag", help="git tag of the frozen protocol; required with --allow-primary")
+    ap.add_argument("--average", nargs="*", default=[], metavar="NAME=COL1,COL2",
+                    help="variant whose per-patient metric is the mean over score columns, "
+                         "e.g. other_patient=other_patient_s0,other_patient_s1")
     ap.add_argument("--label", default="", help="free text, e.g. 'exploratory pilot, Group B'")
     a = ap.parse_args()
 
@@ -242,7 +259,13 @@ def main() -> None:
         print(json.dumps(windows, indent=2))
         raise SystemExit("test windows do not match the frozen test periods")
 
-    out, pp = run(df, a.reference, a.variants, a.confirmatory)
+    averages = {}
+    for spec in a.average:
+        name, _, cols = spec.partition("=")
+        if not name or not cols:
+            raise SystemExit(f"bad --average {spec!r}; expected NAME=COL1,COL2")
+        averages[name] = cols.split(",")
+    out, pp = run(df, a.reference, a.variants, a.confirmatory, averages)
     head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     out = {"label": a.label, "date": str(date.today()), "k": a.k, "gap_h": a.gap,
            "n_patients": int(len(pp)), "n_windows": int(len(df)),

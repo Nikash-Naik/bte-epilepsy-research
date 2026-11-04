@@ -134,4 +134,17 @@ r = subprocess.run(p3 + ["--scores", str(tmp / "prim.csv.gz"), "--out", str(tmp 
 assert r.returncode != 0 and "not found" in r.stderr
 assert not (tmp / "p.json").exists()
 
+# 9. donor averaging: per-patient metric is the mean over the two donor columns
+dd = df.assign(op_s0=df.generic + rng.normal(0, 0.5, len(df)), op_s1=df.generic + rng.normal(0, 0.5, len(df)))
+dd.to_csv(tmp / "donors.csv.gz", index=False)
+r = subprocess.run(base + ["--scores", str(tmp / "donors.csv.gz"), "--out", str(tmp / "d.json"),
+                           "--average", "other_patient=op_s0,op_s1"], capture_output=True, text=True, cwd=ROOT)
+assert r.returncode == 0, r.stderr
+pp = pd.read_csv(tmp / "d_per_patient.csv").set_index("patient_id")
+pid = group_b[0]
+g = dd[dd.patient_id == pid]
+want = (roc_auc_score(g.label, g.op_s0) + roc_auc_score(g.label, g.op_s1)) / 2 - roc_auc_score(g.label, g.generic)
+assert abs(pp.loc[pid, "auroc_gain_other_patient"] - want) < 1e-12
+assert "other_patient" in json.loads((tmp / "d.json").read_text())["variants"]
+
 print("SCORING TESTS PASSED")

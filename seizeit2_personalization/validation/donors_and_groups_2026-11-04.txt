@@ -1,0 +1,25 @@
+DONOR COVERAGE (eligible patient x k at any gap, seeds 0/1)
+ rows 286  missing donor: 0
+ same fold: 0  side mismatch: 0
+ seeds 0 and 1 give the same donor: 11
+ k=1 6h: 72 recipients; generalized 12, min candidates 12; overall min candidates 12
+ k=3 6h: 43 recipients; generalized 8, min candidates 8; overall min candidates 8
+ k=5 6h: 28 recipients; generalized 7, min candidates 6; overall min candidates 6
+
+GROUPS from people_left.csv: A (never eligible at any k/gap incl. 0 h) 46  B (k1@6h not k3@6h) 29  primary 43
+ overlaps A&B 0  A&primary 0  B&primary 0
+ patients in none of A/B/primary: 7
+
+PAIRS WHERE SEEDS 0 AND 1 DRAW THE SAME DONOR (11):
+patient_id  k donor_seed0 donor_seed1
+   sub-039  5     sub-015     sub-015
+   sub-042  1     sub-069     sub-069
+   sub-065  1     sub-080     sub-080
+   sub-072  1     sub-124     sub-124
+   sub-074  3     sub-113     sub-113
+   sub-074  5     sub-077     sub-077
+   sub-075  1     sub-113     sub-113
+   sub-086  3     sub-035     sub-035
+   sub-097  3     sub-109     sub-109
+   sub-101  3     sub-081     sub-081
+   sub-112  3     sub-046     sub-046

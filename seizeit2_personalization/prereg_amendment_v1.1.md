@@ -152,6 +152,11 @@ within [0.60, 0.97]. The full per-patient distribution is saved before scoring (
 - [ ] W2-1 strict vs per-patient test-period rule (A8); Nikash's `--strict-test-periods` must
       follow it. `code/check_generic_runs.py` checks either rule on each generic run's
       `consumed_windows.csv.gz` (G4).
+- [ ] Duplicate donors: in 11 (patient, k) pairs seeds 0 and 1 drew the same donor (5 primary
+      patients at k=3: sub-074, 086, 097, 101, 112; list in
+      `validation/donors_and_groups_2026-11-04.txt`). Accept (the frozen rule allows it; those
+      patients effectively have one donor), or redraw seed 1 excluding the seed-0 donor (changes
+      the `donors.csv` hash; record here).
 - [ ] Montage feature for the strongest model: append one-hot montage to the probe input, or
       feature model only?
 - [ ] Edward: confirm hyperparameters (A4), postprocessing code (A6), headroom numbers (A10),
