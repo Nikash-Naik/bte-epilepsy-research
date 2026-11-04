@@ -46,6 +46,12 @@ Per 2 s window, 1 s step, built within each run only (the last window ends at ru
 | Filtering | 0.5–40 Hz band-pass + 50 Hz notch (MNE), per whole run at 256 Hz |
 | Strongest model input | the same filtered run resampled to 200 Hz, then windowed (2 × 400 samples) |
 
+**Generic background subsample (verified 2026-11-04, access log row 26).** For each patient,
+`np.random.default_rng([0, patient_number]).choice(background_row_indices, size=10 * n_seizure_windows,
+replace=False)`, where indices are positions of label-0 rows in that patient's `features/` file
+order. This reproduces `background_subsample/` exactly; all 50,512 seizure windows are kept;
+499,397 background windows; ratio exactly 10:1 except sub-090 (all background kept).
+
 Flat and saturation are evaluated on the unfiltered signal (`docs/decisions.md` W2-5).
 A patient whose QC removes all test seizure windows or all test background windows is excluded
 from the primary analysis and the exclusion is reported. A patient whose QC removes all windows of
@@ -209,7 +215,9 @@ within [0.60, 0.97]. The full per-patient distribution is saved before scoring (
       windows (access log row 25). Not verifiable without raw EEG: which dropped windows were
       `impd` vs flat vs saturated (Tanishq's qc_log.csv records this).
 - [ ] Edward: confirm hyperparameters (A4), postprocessing code (A6), headroom numbers (A10).
-- [ ] Edward: implement the A4b rehearsal (10 nested 3-fold generic LightGBMs; 43 patients x 4
+- [x] Rehearsal pipeline built (`code/personalize.py rehearsal`); validated on Group B pilot
+      against Edward's numbers (access log row 26). Refuses to run without an existing prereg tag.
+- [ ] (Superseded by the line above unless Edward runs it instead) Edward: implement the A4b rehearsal (10 nested 3-fold generic LightGBMs; 43 patients x 4
       folds x 4 w personalized fits) and write `w_rehearsal.csv` in the `code/select_w.py` format.
       Run only after v1.1 is tagged; run `select_w.py` without `--unseal`.
 - [x] Edward: order-ignored pilot reported (A11; access log row 21).
