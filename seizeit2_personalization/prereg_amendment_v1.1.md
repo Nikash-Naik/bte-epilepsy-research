@@ -1,0 +1,159 @@
+# Protocol amendment v1.1 (DRAFT, not tagged)
+
+**Amends:** `prereg.md` v1.0 (tag `prereg-v1.0`, 2026-11-02). v1.0 text is not edited; where this
+amendment conflicts with v1.0, this amendment applies once tagged `prereg-v1.1`.
+**Drafted:** 2026-11-04.
+**Status:** DRAFT. Tag only after (1) Edward's order-ignored pilot is reported (A11), and (2) the
+open items in A13 are resolved.
+
+**Pre-outcome statement.** As of drafting, no model has been scored on any primary-43 test
+period (team reports; `logs/access_log.md` rows 10, 13, 15, 20). Every change below was informed only
+by pilot patients (Group A, Group B) or by team discussion, not by primary-cohort outcomes. These
+entries are therefore pre-outcome amendments, not exploratory deviations.
+
+---
+
+## A1. Why an amendment
+
+v1.0 was tagged before several team-agreed items were written in (access log row 18). The
+Week 2 plan required the freeze to follow the background-only, shuffled and exact-gap pilot
+results; those results came in after the tag (rows 15, 16).
+
+## A2. Strongest model is named: CBraMod + linear probe
+
+- Model: `braindecode/cbramod-pretrained` (braindecode 1.8.1), frozen, with a linear probe on its
+  800-dimensional window embeddings.
+- Chosen by the day-3 rule committed before the probe ran (`results/day3_rule.json`): median
+  per-patient AUROC 0.781 ≥ 0.70 on 8 held-out patients, none in the primary 43 (checked
+  2026-11-04). EEGNet is not run.
+- The proposal named BIOT and LaBraM as examples; CBraMod is a substitution under the same
+  day-3 rule (see `prereg/prereg.md` §2.2 for the screening).
+- Personalization: continue training from the patient's generic probe (`docs/decisions.md` W2-2).
+  Learning-rate/epoch rehearsal is nested so it never involves the test patient's fold (W2-3).
+- The secondary model never replaces the primary (unchanged from v1.0).
+
+## A3. Window and QC definitions (numeric)
+
+Per 2 s window, 1 s step, built within each run only (the last window ends at run end; total
+41,851,646 windows):
+
+| Rule | Definition |
+|---|---|
+| `impd` | window overlaps any `impd` event |
+| Flat | SD < 0.5 µV on either channel |
+| Saturated | ≥ 5% of samples within 1% of the EDF header physical min/max on either channel |
+| Seizure label | 1 = fully inside a seizure; 0 = no overlap; partly overlapping windows dropped |
+| Filtering | 0.5–40 Hz band-pass + 50 Hz notch (MNE), per whole run at 256 Hz |
+| Strongest model input | the same filtered run resampled to 200 Hz, then windowed (2 × 400 samples) |
+
+Flat and saturation are evaluated on the unfiltered signal (`docs/decisions.md` W2-5).
+A patient whose QC removes all test seizure windows or all test background windows is excluded
+from the primary analysis and the exclusion is reported. A patient whose QC removes all windows of
+any of the first k seizures is excluded at that k and reported. Currently, QC removes no
+primary-43 seizure (only sub-122 run 24, outside the 43).
+
+## A4. Feature model: montage feature and fixed hyperparameters
+
+- **Montage feature (team decision 2026-11-04).** `EEGMontage` (`left`, `right`, `generalized`)
+  is added to the feature model as a LightGBM categorical feature, for generic, personalized and
+  control variants alike. Reason: for `generalized` patients (BTEleft + BTEright) channel 2 and
+  the cross-channel correlation are not the cross-head channel, so pooled features have different
+  meanings by montage.
+  - Caveat: the pilot settings (10:1, 60 s, w=1) were chosen without this feature.
+- **LightGBM hyperparameters** (from the pilot code, `task3_k1_personalization.py` at 60d933a;
+  **Edward to confirm the exact-gap rerun used the same**): `n_estimators=350`,
+  `learning_rate=0.05`, `num_leaves=31`, `min_child_samples=100`, `colsample_bytree=0.9`,
+  `random_state=0`. No early stopping. Class balance by sample weights
+  (`total / (2 * n_class)` per class), as in v1.0 §6.
+
+## A5. Secondary endpoints (estimates with patient-bootstrap 95% CI; no hypothesis test)
+
+1. **Per-patient window AUPRC gain** at k=3 (personalized minus generic), on the same T_3 windows
+   as the primary endpoint. Reported as a mean with a patient-level bootstrap CI
+   (10,000 resamples, seed 0). Per-patient AUPRC depends on each test period's seizure
+   prevalence, so it is not pooled and is never primary.
+2. **Event sensitivity at 1, 2 and 5 false alarms per 24 h**, after the A6 postprocessing, for
+   generic, personalized k=1/3/5, background-only, other-patient and threshold-only. These are
+   **comparison operating points only**; none is claimed to be clinically acceptable.
+
+The single confirmatory test (v1.0 §8–9) is unchanged.
+
+## A6. Postprocessing and event scoring
+
+- **Postprocessing (Edward's `smooth30_refractory300`; Edward to confirm the code matches):**
+  1. Causal (trailing) moving average of the window scores over the current and previous 29
+     windows (30 windows), within one run.
+  2. An episode is a run of consecutive windows whose smoothed score is ≥ the cut-off. Each
+     episode raises one alarm.
+  3. After an episode ends, no new alarm can start for 300 s (refractory measured from the
+     episode end). Nothing carries across runs.
+- **Matching:** any-overlap as in `docs/event_scorer_spec.md` (§2 tolerances and D1–D6), applied
+  to the postprocessed alarms.
+- **Supersedes spec D7 (Youden's J).** Cut-offs are set by false-alarm rate (A7).
+  `docs/event_scorer_spec.md` must be updated to match before scoring.
+
+## A7. Cut-off rules
+
+For each false-alarm target r ∈ {1, 2, 5} per 24 h:
+
+| Variant | Cut-off chosen on | Rule |
+|---|---|---|
+| Generic | training-fold patients' background windows | lowest cut-off giving ≤ r postprocessed false alarms per 24 h, pooled over training-fold patients' recorded hours |
+| Personalized (k=1/3/5), background-only, other-patient | the test patient's P_k background windows (masked windows excluded) | lowest cut-off giving ≤ r postprocessed false alarms per 24 h of P_k background |
+| Threshold-only | the test patient's P_k background, applied to **generic** scores | same rule; only the cut-off changes |
+
+The test period is never used. AUROC and AUPRC need no cut-off.
+
+## A8. Training-data rule for test-period windows (OPEN — see A13)
+
+v1.0 §10.2 states "No test-period window appears in any training set". `background_subsample/`
+was drawn from whole recordings and includes test-period windows (access log row 12).
+`docs/decisions.md` W2-1 lists two readings, strict or per-patient. **Not yet decided.**
+
+## A9. Sample size update (exact-gap pilot)
+
+Exact-start 6 h k=1 pilot, 29 Group B patients: mean AUROC gain +0.00596, SD **0.07514**.
+Detectable gain at n=43 (dz = 0.44): **0.0331 AUROC** (replaces 0.0343 in v1.0 §9). The pilot
+mean is about one-fifth of this, so power for an effect of that size is low. A non-significant
+result with a wide CI is reported as inconclusive (unchanged from v1.0).
+
+## A10. Generic headroom record
+
+The Group A generic median is recorded as 0.9200 in v1.0 §11 and was reported in Slack as 0.9167
+(pooled 0.8683; pooled AUPRC 0.0344). Edward to state which run each number came from. Both are
+within [0.60, 0.97]. The full per-patient distribution is saved before scoring (v1.0 §14 gate).
+
+## A11. Exploratory analyses (pilot patients only; not confirmatory)
+
+- Shuffled-seizure diagnostic (6/29 evaluable; not gap-matched): reported as exploratory.
+- **Order-ignored (leave-one-seizure-in) k=1 analysis on the 29 Group B patients**, requested by
+  Kiran: reports order-ignored minus time-ordered mean AUROC gain. **Pending (Edward); this
+  amendment is tagged after it is reported.**
+- False-alarm characterization (Tanishq, `SeizeIT2/false_alarm/`).
+- Pilot observation to be tested by the preregistered controls, not a conclusion: at 5 FA/day,
+  background-only recovered most of the k=1 event-level gain (22/45 vs 23/45; generic 17/45).
+
+## A12. Deviations log entries (to copy into v1.0 §13 when tagging)
+
+| Date | What changed | Why | Label |
+|---|---|---|---|
+| 2026-11-04 | CBraMod named as strongest model (A2) | Day-3 rule result | Pre-outcome amendment |
+| 2026-11-04 | Numeric QC definitions (A3) | Implementation detail fixed | Pre-outcome amendment |
+| 2026-11-04 | Montage categorical feature; fixed LightGBM hyperparameters (A4) | Generalized-montage channel meaning; reproducibility | Pre-outcome amendment |
+| 2026-11-04 | AUPRC gain and sensitivity at 1/2/5 FA/day secondaries (A5) | AUROC overstates usability at ~1:800 prevalence (pilot) | Pre-outcome amendment |
+| 2026-11-04 | Postprocessing rule; FA-rate cut-offs replace Youden's J (A6, A7) | Specify event metrics | Pre-outcome amendment |
+| 2026-11-04 | Detectable effect 0.0343 → 0.0331 (A9) | Exact-gap pilot SD | Pre-outcome amendment |
+
+## A13. Open before tagging v1.1
+
+- [ ] W2-1 strict vs per-patient test-period rule (A8); Nikash's `--strict-test-periods` must
+      follow it.
+- [ ] Montage feature for the strongest model: append one-hot montage to the probe input, or
+      feature model only?
+- [ ] Edward: confirm hyperparameters (A4), postprocessing code (A6), headroom numbers (A10),
+      and whether `features_full/` covered any primary-43 patient.
+- [ ] Edward: order-ignored pilot reported (A11).
+- [ ] Nikash: update `docs/event_scorer_spec.md` (D7 and the postprocessing step) to match A6–A7;
+      confirm the §2 tolerances.
+- [ ] Tag `prereg-v1.1`; external timestamp (mentor email or OSF) with SHA-256 of `prereg.md`,
+      this file and the split files; record in `logs/access_log.md`.
