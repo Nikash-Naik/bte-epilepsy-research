@@ -128,12 +128,28 @@ class Generic:
         return x, y, balanced(y, 1.0)
 
 
+OVERLAP_RULE = "error"  # set from --overlap-rule; see amendment A3c
+
+
 def seizure_windows(df: pd.DataFrame, sz: pd.DataFrame) -> list[np.ndarray]:
-    """Boolean mask per seizure: label-1 windows fully inside that seizure."""
+    """Boolean mask per seizure: label-1 windows fully inside that seizure.
+
+    Annotated seizures can overlap (sub-055 seizures 1-5). A window inside two seizures is
+    handled by OVERLAP_RULE: "error" refuses (no approved rule yet); "earliest" assigns it to
+    the earlier-onset seizure only, so no window is used twice.
+    """
     out = []
-    for z in sz.itertuples():
-        out.append(((df.run == z.run) & (df.start_s >= z.onset_s - 1e-9)
-                    & (df.start_s + WIN <= z.onset_s + z.duration_s + 1e-9) & (df.label == 1)).to_numpy())
+    taken = np.zeros(len(df), bool)
+    for z in sz.sort_values(["run", "onset_s"]).itertuples():
+        m = ((df.run == z.run) & (df.start_s >= z.onset_s - 1e-9)
+             & (df.start_s + WIN <= z.onset_s + z.duration_s + 1e-9) & (df.label == 1)).to_numpy()
+        if (m & taken).any():
+            if OVERLAP_RULE == "error":
+                raise SystemExit(f"overlapping seizure annotations share windows (run {z.run}, onset "
+                                 f"{z.onset_s}); choose --overlap-rule (amendment A3c)")
+            m = m & ~taken
+        taken |= m
+        out.append(m)
     return out
 
 
@@ -293,7 +309,11 @@ def main() -> None:
     ap.add_argument("--w", type=float, nargs="+", default=[1.0], help="pilot mode only")
     ap.add_argument("--background-only", action="store_true", help="pilot mode only")
     ap.add_argument("--prereg-tag")
+    ap.add_argument("--overlap-rule", choices=["error", "earliest"], default="error",
+                    help="windows inside two overlapping seizure annotations (amendment A3c)")
     a = ap.parse_args()
+    global OVERLAP_RULE
+    OVERLAP_RULE = a.overlap_rule
     d = Data(a.features, a.background, a.splits, a.recordings, a.seizures)
     run_pilot(d, a) if a.mode == "pilot" else run_rehearsal(d, a)
 

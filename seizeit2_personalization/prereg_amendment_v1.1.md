@@ -70,6 +70,31 @@ primary-43 seizure (only sub-122 run 24, outside the 43).
   lower bound on elapsed time. Overlap between runs is still unconfirmed.
 - No acquisition times exist (no `*_scans.tsv`; events.tsv dateTime is a placeholder).
 
+## A3c. Overlapping seizure annotations (OPEN, see A13)
+
+Found by Edward's candidate-window audit (access log row 27). The only overlapping annotations
+in SeizeIT2 are sub-055 seizures 1-5 (run 1, 40004-41315 s): each overlaps the next by 24-27 s,
+so they read as one ~22-minute event annotated as five segments. sub-055 is in the primary 43
+(and the k=1 and k=5 cohorts) and is a donor for sub-022 (k=1, seed 1), sub-116 (k=3, seed 0) and
+sub-121 (k=3, seed 1). v1.0 does not say how a window inside two seizures is counted.
+
+Options:
+1. **Earliest-onset assignment (proposed).** A window fully inside two seizures belongs only to
+   the earlier one. Seizure numbering, eligibility, periods and split hashes are unchanged; each
+   window is used once; per-seizure equal weight applies to each seizure's own windows.
+   sub-055 windows per seizure: 401, 457, 341, 99, 8. After the frozen 60 s masking of later
+   seizures: k=1 keeps 315 windows of seizure 1; k=3 keeps 401, 457, 258; k=5 keeps all five.
+   Caveat: at k=5, seizure 5 (8 windows) carries 1/5 of the seizure weight.
+2. Merge overlapping annotations into one seizure: clinically plausible, but changes sub-055's
+   seizure count and therefore k, eligibility, periods and the frozen split hashes. Not
+   recommended after the v1.0 freeze.
+3. Count shared windows under each seizure (duplicates): uses some windows twice.
+
+`code/personalize.py --overlap-rule` refuses to run (`error`, default) until a rule is chosen;
+`earliest` implements option 1. The same rule applies to donor seizures. The test period is
+unaffected (it starts >= 6 recorded hours after these seizures), and event metrics already
+handle overlaps (event spec D5).
+
 ## A4. Feature model: montage feature and fixed hyperparameters
 
 - **Montage feature (team decision 2026-11-04).** `EEGMontage` (`left`, `right`, `generalized`)
@@ -207,6 +232,8 @@ within [0.60, 0.97]. The full per-patient distribution is saved before scoring (
       `validation/donors_and_groups_2026-11-04.txt`). Accept (the frozen rule allows it; those
       patients effectively have one donor), or redraw seed 1 excluding the seed-0 donor (changes
       the `donors.csv` hash; record here).
+- [ ] Overlapping seizures (A3c): adopt option 1 (earliest-onset assignment)? Pipeline default
+      refuses until decided.
 - [ ] Montage feature for the strongest model: append one-hot montage to the probe input, or
       feature model only?
 - [x] Edward: `features_full/` covered only the 75 pilot patients; no model trained, tuned or
