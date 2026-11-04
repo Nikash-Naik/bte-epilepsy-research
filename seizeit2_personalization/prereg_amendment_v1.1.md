@@ -52,6 +52,18 @@ from the primary analysis and the exclusion is reported. A patient whose QC remo
 any of the first k seizures is excluded at that k and reported. Currently, QC removes no
 primary-43 seizure (only sub-122 run 24, outside the 43).
 
+## A3b. Recorded descriptive facts (no design change)
+
+- Sex from `participants.tsv` (verified 2026-11-04, access log rows 22-23): 125 patients = 62 F /
+  63 M; primary 43 = 22 F / 21 M. The data paper/README report 51 female; asked the author.
+  The sex breakdown stays effect-size/CI only (v1.0 Section 9). Report counts from
+  `participants.tsv` and note the discrepancy.
+- Licence field in `dataset_description.json` is CC0; the paper states CC BY-NC-ND 4.0. Until
+  the author answers, the repository holds code, protocol and split lists only (v1.0 Section 2).
+- Runs are chronological per the author (not consecutive days), so recorded-hour gaps are a
+  lower bound on elapsed time. Overlap between runs is still unconfirmed.
+- No acquisition times exist (no `*_scans.tsv`; events.tsv dateTime is a placeholder).
+
 ## A4. Feature model: montage feature and fixed hyperparameters
 
 - **Montage feature (team decision 2026-11-04).** `EEGMontage` (`left`, `right`, `generalized`)
