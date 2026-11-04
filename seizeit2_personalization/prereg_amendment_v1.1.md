@@ -46,6 +46,12 @@ Per 2 s window, 1 s step, built within each run only (the last window ends at ru
 | Filtering | 0.5–40 Hz band-pass + 50 Hz notch (MNE), per whole run at 256 Hz |
 | Strongest model input | the same filtered run resampled to 200 Hz, then windowed (2 × 400 samples) |
 
+**Generic background subsample (verified 2026-11-04, access log row 26).** For each patient,
+`np.random.default_rng([0, patient_number]).choice(background_row_indices, size=10 * n_seizure_windows,
+replace=False)`, where indices are positions of label-0 rows in that patient's `features/` file
+order. This reproduces `background_subsample/` exactly; all 50,512 seizure windows are kept;
+499,397 background windows; ratio exactly 10:1 except sub-090 (all background kept).
+
 Flat and saturation are evaluated on the unfiltered signal (`docs/decisions.md` W2-5).
 A patient whose QC removes all test seizure windows or all test background windows is excluded
 from the primary analysis and the exclusion is reported. A patient whose QC removes all windows of
@@ -64,6 +70,31 @@ primary-43 seizure (only sub-122 run 24, outside the 43).
   lower bound on elapsed time. Overlap between runs is still unconfirmed.
 - No acquisition times exist (no `*_scans.tsv`; events.tsv dateTime is a placeholder).
 
+## A3c. Overlapping seizure annotations (OPEN, see A13)
+
+Found by Edward's candidate-window audit (access log row 27). The only overlapping annotations
+in SeizeIT2 are sub-055 seizures 1-5 (run 1, 40004-41315 s): each overlaps the next by 24-27 s,
+so they read as one ~22-minute event annotated as five segments. sub-055 is in the primary 43
+(and the k=1 and k=5 cohorts) and is a donor for sub-022 (k=1, seed 1), sub-116 (k=3, seed 0) and
+sub-121 (k=3, seed 1). v1.0 does not say how a window inside two seizures is counted.
+
+Options:
+1. **Earliest-onset assignment (proposed).** A window fully inside two seizures belongs only to
+   the earlier one. Seizure numbering, eligibility, periods and split hashes are unchanged; each
+   window is used once; per-seizure equal weight applies to each seizure's own windows.
+   sub-055 windows per seizure: 401, 457, 341, 99, 8. After the frozen 60 s masking of later
+   seizures: k=1 keeps 315 windows of seizure 1; k=3 keeps 401, 457, 258; k=5 keeps all five.
+   Caveat: at k=5, seizure 5 (8 windows) carries 1/5 of the seizure weight.
+2. Merge overlapping annotations into one seizure: clinically plausible, but changes sub-055's
+   seizure count and therefore k, eligibility, periods and the frozen split hashes. Not
+   recommended after the v1.0 freeze.
+3. Count shared windows under each seizure (duplicates): uses some windows twice.
+
+`code/personalize.py --overlap-rule` refuses to run (`error`, default) until a rule is chosen;
+`earliest` implements option 1. The same rule applies to donor seizures. The test period is
+unaffected (it starts >= 6 recorded hours after these seizures), and event metrics already
+handle overlaps (event spec D5).
+
 ## A4. Feature model: montage feature and fixed hyperparameters
 
 - **Montage feature (team decision 2026-11-04).** `EEGMontage` (`left`, `right`, `generalized`)
@@ -71,12 +102,43 @@ primary-43 seizure (only sub-122 run 24, outside the 43).
   control variants alike. Reason: for `generalized` patients (BTEleft + BTEright) channel 2 and
   the cross-channel correlation are not the cross-head channel, so pooled features have different
   meanings by montage.
-  - Caveat: the pilot settings (10:1, 60 s, w=1) were chosen without this feature.
+  - Caveat: the pilot settings (10:1, 60 s) were chosen without this feature; w is now chosen by A4b.
 - **LightGBM hyperparameters** (from the pilot code, `task3_k1_personalization.py` at 60d933a;
   **Edward to confirm the exact-gap rerun used the same**): `n_estimators=350`,
   `learning_rate=0.05`, `num_leaves=31`, `min_child_samples=100`, `colsample_bytree=0.9`,
   `random_state=0`. No early stopping. Class balance by sample weights
   (`total / (2 * n_class)` per class), as in v1.0 §6.
+
+## A4b. Patient weight w: nested, automated selection (replaces v1.0 "w = 1 (pilot)")
+
+**Team decision 2026-11-04.** The proposal's rule ("one value from {1, 5, 10, 20}, chosen by
+simulated personalization on training-fold patients") is restored. v1.0 had replaced it with w=1
+from the k=1 pilot. That pilot choice was made at k=1, on the first pilot (next-whole-run test
+start), and without the montage feature.
+
+Procedure, run by the personalization pipeline and fixed here before it runs:
+
+1. For each outer fold f, the rehearsal patients are the k=3, 6 h eligible patients in the
+   other four folds. The test patients of fold f never contribute to their own w.
+2. For a rehearsal patient in fold g, the generic model is the nested 3-fold LightGBM trained on
+   the folds other than f and g, with the same generic-training rule (v1.0 Section 6, A4, A8).
+3. Personalize that patient at k=3 with each w in {1, 5, 10, 20} using the v1.0 Section 6 rule
+   (all P_3 windows, first 3 seizures, masking, class and per-seizure weights). Score
+   window-level AUROC on that patient's native T_3 windows. Gain = personalized - generic.
+4. w_f = the w with the highest mean gain over fold f's rehearsal patients. Ties go to the
+   smaller w.
+5. w_f is used for every variant (personalized k=1/3/5, background-only, other-patient) of every
+   test patient in fold f. w may therefore differ by fold (deviation from the proposal's "same w
+   for every test patient"; needed so no test patient influences its own setting).
+6. **Sealing.** The rehearsal scores include primary-43 test windows. `code/select_w.py`
+   validates the rehearsal table (fold isolation, nested exclusions, completeness, fixed generic
+   AUROC across w) and reports only w_f per fold plus the SHA-256 of the rehearsal table.
+   Nobody inspects rehearsal gains until primary scoring is complete. The hash and w_f values
+   go in the access log.
+
+Limitation: rehearsal touches the same patients' test windows as the final analysis (each
+patient is rehearsed only for other folds' settings). This is standard nested cross-validation;
+it is reported.
 
 ## A5. Secondary endpoints (estimates with patient-bootstrap 95% CI; no hypothesis test)
 
@@ -157,6 +219,7 @@ within [0.60, 0.97]. The full per-patient distribution is saved before scoring (
 | 2026-11-04 | Montage categorical feature; fixed LightGBM hyperparameters (A4) | Generalized-montage channel meaning; reproducibility | Pre-outcome amendment |
 | 2026-11-04 | AUPRC gain and sensitivity at 1/2/5 FA/day secondaries (A5) | AUROC overstates usability at ~1:800 prevalence (pilot) | Pre-outcome amendment |
 | 2026-11-04 | Postprocessing rule; FA-rate cut-offs replace Youden's J (A6, A7) | Specify event metrics | Pre-outcome amendment |
+| 2026-11-04 | w chosen per outer fold by nested, sealed rehearsal at k=3 (A4b), replacing w=1 | Restore the proposal's training-fold simulation; pilot choice was at k=1 | Pre-outcome amendment |
 | 2026-11-04 | Detectable effect 0.0343 → 0.0331 (A9) | Exact-gap pilot SD | Pre-outcome amendment |
 
 ## A13. Open before tagging v1.1
@@ -169,10 +232,21 @@ within [0.60, 0.97]. The full per-patient distribution is saved before scoring (
       `validation/donors_and_groups_2026-11-04.txt`). Accept (the frozen rule allows it; those
       patients effectively have one donor), or redraw seed 1 excluding the seed-0 donor (changes
       the `donors.csv` hash; record here).
+- [ ] Overlapping seizures (A3c): adopt option 1 (earliest-onset assignment)? Pipeline default
+      refuses until decided.
 - [ ] Montage feature for the strongest model: append one-hot montage to the probe input, or
       feature model only?
-- [ ] Edward: confirm hyperparameters (A4), postprocessing code (A6), headroom numbers (A10),
-      and whether `features_full/` covered any primary-43 patient.
+- [x] Edward: `features_full/` covered only the 75 pilot patients; no model trained, tuned or
+      scored on any primary-43 patient (access log row 24; closes v1.0 Section 14 gate 1).
+- [x] Window labels and drops verified against the frozen definitions on all 41.5 M feature
+      windows (access log row 25). Not verifiable without raw EEG: which dropped windows were
+      `impd` vs flat vs saturated (Tanishq's qc_log.csv records this).
+- [ ] Edward: confirm hyperparameters (A4), postprocessing code (A6), headroom numbers (A10).
+- [x] Rehearsal pipeline built (`code/personalize.py rehearsal`); validated on Group B pilot
+      against Edward's numbers (access log row 26). Refuses to run without an existing prereg tag.
+- [ ] (Superseded by the line above unless Edward runs it instead) Edward: implement the A4b rehearsal (10 nested 3-fold generic LightGBMs; 43 patients x 4
+      folds x 4 w personalized fits) and write `w_rehearsal.csv` in the `code/select_w.py` format.
+      Run only after v1.1 is tagged; run `select_w.py` without `--unseal`.
 - [x] Edward: order-ignored pilot reported (A11; access log row 21).
 - [ ] Nikash: update `docs/event_scorer_spec.md` (D7 and the postprocessing step) to match A6–A7;
       confirm the §2 tolerances.
