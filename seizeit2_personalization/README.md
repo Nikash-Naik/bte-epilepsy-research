@@ -16,7 +16,9 @@ Code, frozen protocol and split lists only. No EEG, derived features or scores.
 | `code/plot_per_patient.py` | Per-patient paired figure (generic vs personalized, gains with mean, CI, median) from `score_primary.py` output |
 | `code/select_w.py` | Nested, sealed choice of patient weight w per outer fold from the rehearsal table (amendment A4b) |
 | `code/audit_feature_windows.py` | Checks every feature window's position and label against the seizure annotations (no feature values read) |
-| `code/personalize.py` | LightGBM personalization (v1.0 Section 6): `pilot` mode (Group B only) and `rehearsal` mode (A4b; needs the v1.1 tag; writes sealed table) |
+| `code/personalize.py` | LightGBM personalization (v1.0 Section 6): `pilot` and `score` modes (pilot patients only unless a prereg tag is given) and `rehearsal` mode (A4b; needs the v1.1 tag; writes sealed table) |
+| `code/run_week3.sh` | Week 3 end to end after the v1.1 tag: sealed w rehearsal, scores for all 8 configurations, generic leak checks, statistics, figures |
+| `code/plot_curves.py` | k-curve and gap-sensitivity figures (mean gain with 95% CI for personalized and both controls) |
 | `code/validate_exact_leakage.py` | Annotation-level split/donor audit on real data |
 | `code/audit_ready.py` | Eligibility counts and pilot/primary overlap check |
 | `code/extract_seizures.py` | Builds `data_summary/seizures.csv` from `events.tsv` |

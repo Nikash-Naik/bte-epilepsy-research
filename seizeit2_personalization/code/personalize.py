@@ -112,6 +112,7 @@ class Generic:
     def __init__(self, data: Data, strict: bool, use_montage: bool):
         self.d, self.strict, self.use_montage = data, strict, use_montage
         self._cache: dict[str, tuple[pd.DataFrame, np.ndarray]] = {}
+        self.ids: dict[str, pd.DataFrame] = {}
 
     def patient_rows(self, pid: str):
         if pid not in self._cache:
@@ -119,6 +120,7 @@ class Generic:
             if self.strict and pid in self.d.first_test_s:
                 b = b[b.abs_s + WIN <= self.d.first_test_s[pid] + 1e-6]
             self._cache[pid] = (matrix(b, self.d.montage[pid], self.use_montage), b.label.to_numpy())
+            self.ids[pid] = b[["run", "start_s", "label"]].reset_index(drop=True)
         return self._cache[pid]
 
     def training(self, train_patients: list[str]):
@@ -294,9 +296,93 @@ def run_rehearsal(d: Data, args) -> None:
     print(f"wrote sealed rehearsal table {args.out}; run select_w.py WITHOUT --unseal")
 
 
+def check_tag(tag: str | None) -> str:
+    r = subprocess.run(["git", "rev-parse", f"{tag}^{{commit}}"], capture_output=True, text=True)
+    if not tag or r.returncode != 0:
+        raise SystemExit("primary-43 patients requested: requires --prereg-tag <existing frozen tag>")
+    return r.stdout.strip()
+
+
+def run_score(d: Data, args) -> None:
+    """Per-window scores for one (k, gap, test-window k) configuration, every variant.
+
+    Personalization uses P_k; test windows are the native T_{test_k} (test_k = k for the native
+    analyses; test_k = 5 for the same-patient k-curve on the common k=5 windows).
+    """
+    k, gap, tk = args.k, args.gap, args.test_k or args.k
+    p = d.periods
+
+    def el(kk):
+        return set(p[(p.k == kk) & (p.gap_h == gap) & p.eligible].patient_id)
+
+    cohort = sorted(el(k) & el(tk))
+    prim = primary_ids(d)
+    if args.patients == "pilot":
+        cohort = [q for q in cohort if q not in prim]
+        if not cohort:
+            raise SystemExit("no non-primary patients eligible for this configuration")
+    tag_commit = check_tag(args.prereg_tag) if set(cohort) & prim else None
+    if args.w_selection:
+        w_by_fold = {int(f): float(w) for f, w in json.loads(args.w_selection.read_text())["w_by_fold"].items()}
+    elif args.w and len(args.w) == 1:
+        w_by_fold = {f: args.w[0] for f in set(d.fold_of.values())}
+    else:
+        raise SystemExit("give --w-selection or exactly one --w")
+    donors = pd.read_csv(args.splits / "donors.csv", keep_default_na=False)
+    donors = donors[donors.k == k].set_index(["patient_id", "seed"]).donor_id.to_dict()
+    gen = Generic(d, args.strict, args.montage)
+    models = {}
+    rows, t_start = [], time.time()
+    for i, pid in enumerate(cohort, 1):
+        f = d.fold_of[pid]
+        if f not in models:
+            train = [q for q, ff in d.fold_of.items() if ff != f]
+            gx, gy, gw = gen.training(train)
+            models[f] = (gx, gy, gw, fit(gx, gy, gw), train)
+        gx, gy, gw, gm, _ = models[f]
+        w = w_by_fold[f]
+        feats = d.features(pid)
+        per_k, per_t = d.period(pid, k, gap), d.period(pid, tk, gap)
+        assert per_t.test_start_h + 1e-9 >= per_k.test_start_h, "test windows start before T_k"
+        bg, seiz = patient_data(d, pid, k, per_k, feats)
+        t = test_windows(d, pid, per_t, feats)
+        tx = matrix(t, d.montage[pid], args.montage)
+        out = t[["run", "start_s", "label"]].assign(patient_id=pid, generic=gm.predict_proba(tx)[:, 1])
+        if "personalized" in args.variants:
+            px, py, pw = patient_set(bg, seiz, w, d.montage[pid], args.montage)
+            out["personalized"] = personalized_model(gx, gy, gw, px, py, pw).predict_proba(tx)[:, 1]
+        if "background_only" in args.variants:
+            bx = matrix(bg, d.montage[pid], args.montage)
+            m = fit(pd.concat([gx, bx], ignore_index=True), np.concatenate([gy, np.zeros(len(bg), int)]),
+                    np.concatenate([gw, np.full(len(bg), (w / 2) / len(bg))]))
+            out["background_only"] = m.predict_proba(tx)[:, 1]
+        if "other_patient" in args.variants:
+            for seed in (0, 1):
+                donor = donors[(pid, seed)]
+                assert donor and d.fold_of[donor] != f and d.montage[donor] == d.montage[pid], (pid, seed, donor)
+                px, py, pw = patient_set(bg, donor_seizures(d, donor, k), w, d.montage[pid], args.montage)
+                out[f"other_patient_s{seed}"] = personalized_model(gx, gy, gw, px, py, pw).predict_proba(tx)[:, 1]
+        rows.append(out)
+        print(f"[{i}/{len(cohort)}] {pid}: {len(t):,} test windows ({time.time() - t_start:.0f}s elapsed)", flush=True)
+    res = pd.concat(rows, ignore_index=True)
+    res.to_csv(args.out, index=False)
+    stem = args.out.name.split(".")[0]
+    consumed = pd.concat([gen.ids[q].assign(fold=f, patient_id=q) for f, (*_, train) in models.items()
+                          for q in train], ignore_index=True)
+    cpath = args.out.with_name(stem + "_generic_consumed.csv.gz")
+    consumed.to_csv(cpath, index=False)
+    meta = {"k": k, "gap_h": gap, "test_k": tk, "patients": cohort, "n_patients": len(cohort),
+            "variants": args.variants, "w_by_fold": w_by_fold, "strict": args.strict, "montage": args.montage,
+            "overlap_rule": OVERLAP_RULE, "prereg_tag": args.prereg_tag, "prereg_tag_commit": tag_commit,
+            "lgb_params": LGB_PARAMS, "mask_margin_s": MASK_MARGIN, "scores": str(args.out),
+            "generic_consumed": str(cpath)}
+    args.out.with_name(stem + "_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    print(f"wrote {args.out} ({len(res):,} rows), {cpath.name}, meta")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["pilot", "rehearsal"])
+    ap.add_argument("mode", choices=["pilot", "rehearsal", "score"])
     ap.add_argument("--features", type=Path, nargs="+", required=True)
     ap.add_argument("--background", type=Path, required=True)
     ap.add_argument("--splits", type=Path, required=True)
@@ -309,13 +395,21 @@ def main() -> None:
     ap.add_argument("--w", type=float, nargs="+", default=[1.0], help="pilot mode only")
     ap.add_argument("--background-only", action="store_true", help="pilot mode only")
     ap.add_argument("--prereg-tag")
+    ap.add_argument("--k", type=int, help="score mode: personalization k")
+    ap.add_argument("--gap", type=int, default=6, help="score mode: gap in recorded hours")
+    ap.add_argument("--test-k", type=int, help="score mode: k whose native test windows are scored (5 = common k-curve)")
+    ap.add_argument("--patients", choices=["pilot", "all"], default="pilot",
+                    help="score mode: pilot = non-primary only; all = every eligible patient (needs --prereg-tag)")
+    ap.add_argument("--variants", nargs="+", default=["personalized", "background_only", "other_patient"],
+                    choices=["personalized", "background_only", "other_patient"])
+    ap.add_argument("--w-selection", type=Path, help="score mode: w_selection.json from select_w.py")
     ap.add_argument("--overlap-rule", choices=["error", "earliest"], default="error",
                     help="windows inside two overlapping seizure annotations (amendment A3c)")
     a = ap.parse_args()
     global OVERLAP_RULE
     OVERLAP_RULE = a.overlap_rule
     d = Data(a.features, a.background, a.splits, a.recordings, a.seizures)
-    run_pilot(d, a) if a.mode == "pilot" else run_rehearsal(d, a)
+    {"pilot": run_pilot, "rehearsal": run_rehearsal, "score": run_score}[a.mode](d, a)
 
 
 if __name__ == "__main__":
