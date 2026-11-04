@@ -48,15 +48,17 @@ def groups(runs, sz) -> tuple[set, dict]:
     return set(runs.patient) - ever, starts
 
 
-def load_patient(emb_dir: Path, p: str, runs: pd.DataFrame, cut_s: float | None) -> tuple[np.ndarray, np.ndarray]:
+def load_patient(emb_dir: Path, p: str, runs: pd.DataFrame, cut_s: float | None):
+    """Returns (X, y, run, start_s); run/start_s identify each kept window for the leak check."""
     d = np.load(emb_dir / f"sub-{p}.npz")
     X, y = d["emb"].astype(np.float32), d["label"].astype(int)
+    run, start = d["run"].astype(int), d["start_s"].astype(float)
     if cut_s is not None:
         run_start = runs[runs.patient == p].set_index("run")["start_s"]
-        abs_s = run_start.loc[d["run"]].to_numpy() + d["start_s"]
+        abs_s = run_start.loc[run].to_numpy() + start
         keep = abs_s + 2 <= cut_s  # whole window before the test period starts
-        X, y = X[keep], y[keep]
-    return X, y
+        X, y, run, start = X[keep], y[keep], run[keep], start[keep]
+    return X, y, run, start
 
 
 def main() -> None:
@@ -72,6 +74,8 @@ def main() -> None:
     sz = load_seizures(runs)
     group_a, first_test = groups(runs, sz)
     folds = pd.read_csv(args.folds, dtype=str)
+    if "patient" not in folds.columns:  # frozen splits_exact/folds.csv uses patient_id
+        folds = folds.rename(columns={"patient_id": "patient"})
     folds["patient"] = folds["patient"].map(norm_id)
     fold_of = dict(zip(folds["patient"], folds["fold"].astype(int)))
     missing = [p for p in fold_of if not (args.emb / f"sub-{p}.npz").exists()]
@@ -113,6 +117,18 @@ def main() -> None:
         rec["converged"] = probe["converged"]
         manifest["folds"][f] = rec
         print(f"fold {f}: Group A held-out median AUROC {rec['sanity_group_a_median']}", flush=True)
+    # Consumed-window manifest for seizeit2_personalization/code/check_generic_runs.py: one row per
+    # window used by each main fold's probe. If a probe was "existing", this records the current
+    # selection, which matches it only if --strict-test-periods and the embeddings are unchanged.
+    consumed = pd.concat([
+        pd.DataFrame({"fold": f, "patient_id": f"sub-{p}", "run": data[p][2],
+                      "start_s": data[p][3], "label": data[p][1]})
+        for f in sorted(set(fold_of.values())) for p in sorted(fold_of) if fold_of[p] != f
+    ], ignore_index=True)
+    consumed.to_csv(args.out / "consumed_windows.csv.gz", index=False)
+    manifest["consumed_windows"] = {"file": "consumed_windows.csv.gz", "rows": int(len(consumed)),
+                                    "probes_existing_before_run": [f for f, r in manifest["folds"].items()
+                                                                   if r.get("status") == "existing"]}
     if args.nested:
         (args.out / "nested").mkdir(exist_ok=True)
         all_f = sorted(set(fold_of.values()))
