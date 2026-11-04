@@ -205,6 +205,9 @@ within [0.60, 0.97]. The full per-patient distribution is saved before scoring (
       feature model only?
 - [x] Edward: `features_full/` covered only the 75 pilot patients; no model trained, tuned or
       scored on any primary-43 patient (access log row 24; closes v1.0 Section 14 gate 1).
+- [x] Window labels and drops verified against the frozen definitions on all 41.5 M feature
+      windows (access log row 25). Not verifiable without raw EEG: which dropped windows were
+      `impd` vs flat vs saturated (Tanishq's qc_log.csv records this).
 - [ ] Edward: confirm hyperparameters (A4), postprocessing code (A6), headroom numbers (A10).
 - [ ] Edward: implement the A4b rehearsal (10 nested 3-fold generic LightGBMs; 43 patients x 4
       folds x 4 w personalized fits) and write `w_rehearsal.csv` in the `code/select_w.py` format.
