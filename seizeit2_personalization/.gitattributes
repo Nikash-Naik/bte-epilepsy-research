@@ -1,0 +1,2 @@
+# Frozen split files are hashed in prereg.md; never convert their line endings.
+splits_exact/*.csv -text

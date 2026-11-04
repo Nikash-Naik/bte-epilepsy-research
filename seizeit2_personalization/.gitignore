@@ -1,0 +1,7 @@
+*.edf
+*.parquet
+data/
+__pycache__/
+# Annotation-derived tables (recordings/seizures/people_left): kept local until the
+# licence question (CC0 vs CC BY-NC-ND 4.0) is resolved; see prereg.md Section 2.
+data_summary/

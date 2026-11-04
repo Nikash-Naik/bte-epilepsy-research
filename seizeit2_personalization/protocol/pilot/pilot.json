@@ -1,0 +1,103 @@
+{
+  "status": "exploratory_pilot_complete",
+  "pilot_patients": 29,
+  "pilot_k": 1,
+  "mean_auroc_gain": 0.016746689445741567,
+  "median_auroc_gain": 0.0086403586453421,
+  "sd_auroc_gain": 0.07795344443344744,
+  "updated_detectable_gain": 0.03429951555071688,
+  "assumption_tests": [
+    {
+      "variant": "baseline",
+      "background": 10,
+      "mask_margin": 60,
+      "patient_weight": 1,
+      "patients": 29,
+      "mean_gain": 0.0167466894457415,
+      "median_gain": 0.0086403586453421,
+      "sd_gain": 0.0779534444334474
+    },
+    {
+      "variant": "background_5",
+      "background": 5,
+      "mask_margin": 60,
+      "patient_weight": 1,
+      "patients": 29,
+      "mean_gain": 0.0169157800228054,
+      "median_gain": 0.0057370804138063,
+      "sd_gain": 0.0776334454829842
+    },
+    {
+      "variant": "background_20",
+      "background": 20,
+      "mask_margin": 60,
+      "patient_weight": 1,
+      "patients": 29,
+      "mean_gain": 0.0160382549618928,
+      "median_gain": 0.0139175587019232,
+      "sd_gain": 0.0756239980441669
+    },
+    {
+      "variant": "mask_30",
+      "background": 10,
+      "mask_margin": 30,
+      "patient_weight": 1,
+      "patients": 29,
+      "mean_gain": 0.016726627977901,
+      "median_gain": 0.0086403586453421,
+      "sd_gain": 0.0778810258426427
+    },
+    {
+      "variant": "mask_120",
+      "background": 10,
+      "mask_margin": 120,
+      "patient_weight": 1,
+      "patients": 29,
+      "mean_gain": 0.0168549416085099,
+      "median_gain": 0.0086403586453421,
+      "sd_gain": 0.0779331629172699
+    },
+    {
+      "variant": "weight_5",
+      "background": 10,
+      "mask_margin": 60,
+      "patient_weight": 5,
+      "patients": 29,
+      "mean_gain": 0.0040713798757701,
+      "median_gain": 0.0015017294901613,
+      "sd_gain": 0.0940300040607163
+    },
+    {
+      "variant": "weight_10",
+      "background": 10,
+      "mask_margin": 60,
+      "patient_weight": 10,
+      "patients": 29,
+      "mean_gain": -0.0013886510651662,
+      "median_gain": -0.0056034113599299,
+      "sd_gain": 0.0991363248153384
+    },
+    {
+      "variant": "weight_20",
+      "background": 10,
+      "mask_margin": 60,
+      "patient_weight": 20,
+      "patients": 29,
+      "mean_gain": -0.0092826498180431,
+      "median_gain": -0.0079159323223393,
+      "sd_gain": 0.0995521529945009
+    }
+  ],
+  "recommended_settings": {
+    "background_per_seizure": 10,
+    "mask_margin_seconds": 60,
+    "patient_weight": 1
+  },
+  "primary_patients_evaluated": false,
+  "limitations": [
+    "Recording chronology unconfirmed",
+    "Raw EEG quality control incomplete",
+    "Pilot cohort overlap with primary cohort unverified",
+    "Sensitivity comparisons use exploratory pilot evaluation data"
+  ]
+}

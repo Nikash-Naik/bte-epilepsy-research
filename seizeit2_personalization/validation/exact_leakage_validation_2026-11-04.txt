@@ -1,0 +1,26 @@
+
+REAL ANNOTATION / SPLIT AUDIT
+PASS  recordings schema
+PASS  seizures schema
+PASS  unique recording IDs
+PASS  one fold per patient
+PASS  all recorded patients assigned a fold
+PASS  five folds of 25
+PASS  unique period keys
+PASS  nine configurations per patient
+PASS  positive recording durations
+PASS  valid seizure offsets and durations
+PASS  every seizure has a recording
+PASS  seizures within run bounds
+PASS  exact boundaries, seizure counts, and eligibility independently reconstructed
+PASS  unique donor assignments
+PASS  donor rows cover exactly eligible patient/k pairs
+PASS  all donor selections and candidate counts valid
+PASS  no empty donor assignments
+PASS  official patient-level eligibility agreement (five configs)
+SHA256 folds.csv 926aed048cce1504bf5292a62a65f763b496393aa22a8a02cbc1e327552f0050
+SHA256 periods_k.csv e19ab571aea93afef7d8067441ed67588c0a8eb0978a7809527854af97e1319c
+SHA256 donors.csv 577dbe664179e0ab8db098173bc41cf66e1a05cc5290273b00af4733c15bb2f9
+
+NOT TESTED: model-consumed window manifests, tuning/cutoff provenance, actual QC masks, pilot overlap.
+PASS: annotation-derived real-data split/donor audit (not a full model-consumed leakage clearance)

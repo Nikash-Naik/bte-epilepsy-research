@@ -1,0 +1,7 @@
+k1_6h: 72 PASS
+k3_6h: 43 PASS
+k5_6h: 28 PASS
+k3_12h: 37 PASS
+k3_24h: 27 PASS
+pilot/primary overlap: 0 PASS
+125 patients, 883 seizures, official eligibility summary verified

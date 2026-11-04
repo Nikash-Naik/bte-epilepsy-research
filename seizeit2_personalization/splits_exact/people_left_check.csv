@@ -1,0 +1,10 @@
+k,gap_h,eligible,electrode_side_changed,fewer_than_k_plus_1_seizures,no_test_recording_after_gap,no_test_seizure_after_gap
+1,6,72,1,28,12,12
+1,12,64,1,28,14,18
+1,24,50,1,28,21,25
+3,6,43,0,67,6,9
+3,12,37,0,67,6,15
+3,24,27,0,67,9,22
+5,6,28,0,91,2,4
+5,12,27,0,91,3,4
+5,24,19,0,91,4,11
