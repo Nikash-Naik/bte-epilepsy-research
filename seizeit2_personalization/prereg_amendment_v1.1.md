@@ -171,8 +171,9 @@ within [0.60, 0.97]. The full per-patient distribution is saved before scoring (
       the `donors.csv` hash; record here).
 - [ ] Montage feature for the strongest model: append one-hot montage to the probe input, or
       feature model only?
-- [ ] Edward: confirm hyperparameters (A4), postprocessing code (A6), headroom numbers (A10),
-      and whether `features_full/` covered any primary-43 patient.
+- [x] Edward: `features_full/` covered only the 75 pilot patients; no model trained, tuned or
+      scored on any primary-43 patient (access log row 24; closes v1.0 Section 14 gate 1).
+- [ ] Edward: confirm hyperparameters (A4), postprocessing code (A6), headroom numbers (A10).
 - [x] Edward: order-ignored pilot reported (A11; access log row 21).
 - [ ] Nikash: update `docs/event_scorer_spec.md` (D7 and the postprocessing step) to match A6–A7;
       confirm the §2 tolerances.
