@@ -103,11 +103,11 @@ handle overlaps (event spec D5).
   the cross-channel correlation are not the cross-head channel, so pooled features have different
   meanings by montage.
   - Caveat: the pilot settings (10:1, 60 s) were chosen without this feature; w is now chosen by A4b.
-- **LightGBM hyperparameters** (from the pilot code, `task3_k1_personalization.py` at 60d933a;
-  **Edward to confirm the exact-gap rerun used the same**): `n_estimators=350`,
-  `learning_rate=0.05`, `num_leaves=31`, `min_child_samples=100`, `colsample_bytree=0.9`,
-  `random_state=0`. No early stopping. Class balance by sample weights
-  (`total / (2 * n_class)` per class), as in v1.0 §6.
+- **LightGBM hyperparameters** (confirmed by Edward for his Week 2 runs, access log row 28):
+  `n_estimators=350`, `learning_rate=0.05`, `num_leaves=31`, `min_child_samples=100`,
+  `colsample_bytree=0.9`, `random_state=0`, `n_jobs=4`. No early stopping. Class balance by
+  sample weights (`total / (2 * n_class)` per class), as in v1.0 §6. Official `features/` and
+  the fixed `background_subsample/`.
 
 ## A4b. Patient weight w: nested, automated selection (replaces v1.0 "w = 1 (pilot)")
 
@@ -154,13 +154,17 @@ The single confirmatory test (v1.0 §8–9) is unchanged.
 
 ## A6. Postprocessing and event scoring
 
-- **Postprocessing (Edward's `smooth30_refractory300`; Edward to confirm the code matches):**
-  1. Causal (trailing) moving average of the window scores over the current and previous 29
-     windows (30 windows), within one run.
+- **Postprocessing (Edward's `smooth30_refractory300`, described by Edward in access log row 28):**
+  1. Causal (trailing) moving average of the window probabilities over 30 s (the current and
+     previous 29 windows at the 1 s step), within one run.
   2. An episode is a run of consecutive windows whose smoothed score is ≥ the cut-off. Each
-     episode raises one alarm.
-  3. After an episode ends, no new alarm can start for 300 s (refractory measured from the
-     episode end). Nothing carries across runs.
+     episode raises one alarm. No minimum alarm duration.
+  3. 300 s refractory: no new alarm within 300 s. **Start point OPEN:** Edward says "after each
+     alarm"; Tanishq's description (row 17) says "from episode end". Fix from Edward's code
+     before tagging (A13). Nothing carries across runs.
+  - Edward's exploratory Group A selection used a fixed threshold of 0.90 (46.67% event
+    sensitivity at 3.82 false alarms/24 h, Group A OOF). That threshold is **not** used; cut-offs
+    follow A7.
 - **Matching:** any-overlap as in `docs/event_scorer_spec.md` (§2 tolerances and D1–D6), applied
   to the postprocessed alarms.
 - **Supersedes spec D7 (Youden's J).** Cut-offs are set by false-alarm rate (A7).
@@ -193,9 +197,11 @@ result with a wide CI is reported as inconclusive (unchanged from v1.0).
 
 ## A10. Generic headroom record
 
-The Group A generic median is recorded as 0.9200 in v1.0 §11 and was reported in Slack as 0.9167
-(pooled 0.8683; pooled AUPRC 0.0344). Edward to state which run each number came from. Both are
-within [0.60, 0.97]. The full per-patient distribution is saved before scoring (v1.0 §14 gate).
+Resolved (Edward, access log row 28): **0.9200** is the median generic AUROC from five-fold
+patient-disjoint OOF evaluation on all 46 Group A patients, as recorded in v1.0 §11 (the headroom
+check). **0.9167** came from Edward's earlier k=1 pilot on 25 evaluable Group B patients, a
+different evaluation (pooled 0.8683; pooled AUPRC 0.0344). Both are within [0.60, 0.97]. The full
+Group A per-patient distribution still has to be saved before scoring (v1.0 §14 gate).
 
 ## A11. Exploratory analyses (pilot patients only; not confirmatory)
 
@@ -241,7 +247,10 @@ within [0.60, 0.97]. The full per-patient distribution is saved before scoring (
 - [x] Window labels and drops verified against the frozen definitions on all 41.5 M feature
       windows (access log row 25). Not verifiable without raw EEG: which dropped windows were
       `impd` vs flat vs saturated (Tanishq's qc_log.csv records this).
-- [ ] Edward: confirm hyperparameters (A4), postprocessing code (A6), headroom numbers (A10).
+- [x] Edward: hyperparameters (A4) and headroom numbers (A10) confirmed (access log row 28).
+- [ ] Edward: refractory start point (A6): 300 s from the alarm onset, or from the episode end?
+      Answer from the code.
+- [ ] Edward: save the Group A per-patient generic AUROC list (46 values) for v1.0 §14.
 - [x] Rehearsal pipeline built (`code/personalize.py rehearsal`); validated on Group B pilot
       against Edward's numbers (access log row 26). Refuses to run without an existing prereg tag.
 - [ ] (Superseded by the line above unless Edward runs it instead) Edward: implement the A4b rehearsal (10 nested 3-fold generic LightGBMs; 43 patients x 4
