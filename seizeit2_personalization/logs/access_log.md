@@ -41,16 +41,16 @@
 
 These come from `pilot.json` and must appear in `prereg.md`:
 
-- Recording chronology unconfirmed (run order assumed to be time order).
+- Recording chronology unconfirmed (run order assumed to be time order). *Update 2026-11-04: authors confirmed runs are chronological (row 7); physical overlap still unknown.*
 - Raw EEG quality control incomplete.
-- Pilot cohort overlap with the primary cohort unverified. **[Resolve before freeze: the proposal requires pilot patients to be outside the 43.]**
+- Pilot cohort overlap with the primary cohort unverified. **[Resolve before freeze: the proposal requires pilot patients to be outside the 43.]** *Resolved 2026-11-04: Group A 46, Group B 29 and primary 43 are disjoint (rows 13, 19; `validation/`).*
 - Pilot sensitivity comparisons were evaluated on exploratory pilot data, not primary patients.
 - Pilot SD comes from k=1; the primary endpoint is k=3.
 
 ## Open items
 
-- [ ] Reply from Tanishq: chronology, licence, sex counts, seizure count
-- [ ] Reply from authors: chronology, prior/in-press personalization work, licence
-- [ ] `people_left.csv` from Tanishq
-- [ ] Pilot/primary cohort overlap check
-- [ ] Where the frozen protocol will be timestamped externally (team repo / hash emailed to mentor / OSF)
+- [ ] Reply from Tanishq: chronology, licence, sex counts, seizure count. *Partly answered (row 7): chronology and 883 resolved; **licence and sex counts still open**.*
+- [ ] Reply from authors: chronology, prior/in-press personalization work, licence. *Chronology confirmed (row 8); **run overlap, prior work and licence still open**.*
+- [x] `people_left.csv` from Tanishq (row 11)
+- [x] Pilot/primary cohort overlap check (rows 13, 19)
+- [ ] Where the frozen protocol will be timestamped externally (team repo / hash emailed to mentor / OSF). *Plan: email Kiran the prereg and split SHA-256 hashes; log the send time here.*
