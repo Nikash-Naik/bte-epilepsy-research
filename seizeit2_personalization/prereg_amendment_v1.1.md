@@ -108,6 +108,12 @@ handle overlaps (event spec D5).
   `colsample_bytree=0.9`, `random_state=0`, `n_jobs=4`. No early stopping. Class balance by
   sample weights (`total / (2 * n_class)` per class), as in v1.0 §6. Official `features/` and
   the fixed `background_subsample/`.
+- **Montage is a property of the recording, not the patient.** sub-069 and sub-070 switch from
+  right to left montage in their last run (neither is eligible anywhere; both enter generic
+  training, and both donate k=1 seizures recorded in their right-montage runs). The montage
+  feature is assigned per run (Edward's patch, row 31). Every eligible P_k/T_k and every donated
+  seizure has a single montage matching the recipient (checked on all 367 eligible periods and
+  286 donor assignments; `personalize.py` asserts it).
 
 ## A4b. Patient weight w: nested, automated selection (replaces v1.0 "w = 1 (pilot)")
 
@@ -155,13 +161,14 @@ The single confirmatory test (v1.0 §8–9) is unchanged.
 ## A6. Postprocessing and event scoring
 
 - **Postprocessing (Edward's `smooth30_refractory300`, described by Edward in access log row 28):**
-  1. Causal (trailing) moving average of the window probabilities over 30 s (the current and
-     previous 29 windows at the 1 s step), within one run.
+  1. Causal (trailing) moving average of the window probabilities over 30 windows (the current
+     and previous 29 at the 1 s hop), within one run.
   2. An episode is a run of consecutive windows whose smoothed score is ≥ the cut-off. Each
      episode raises one alarm. No minimum alarm duration.
-  3. 300 s refractory: no new alarm within 300 s. **Start point OPEN:** Edward says "after each
-     alarm"; Tanishq's description (row 17) says "from episode end". Fix from Edward's code
-     before tagging (A13). Nothing carries across runs.
+  3. 300 s refractory, starting at the **end of the previous accepted alarm episode** (confirmed
+     from Edward's code, access log row 31). Nothing carries across runs.
+  4. The moving average resets across gaps in valid windows (dropped QC windows) as well as at
+     run boundaries.
   - Edward's exploratory Group A selection used a fixed threshold of 0.90 (46.67% event
     sensitivity at 3.82 false alarms/24 h, Group A OOF). That threshold is **not** used; cut-offs
     follow A7.
@@ -210,7 +217,11 @@ Resolved (Edward, access log row 28): **0.9200** is the median generic AUROC fro
 patient-disjoint OOF evaluation on all 46 Group A patients, as recorded in v1.0 §11 (the headroom
 check). **0.9167** came from Edward's earlier k=1 pilot on 25 evaluable Group B patients, a
 different evaluation (pooled 0.8683; pooled AUPRC 0.0344). Both are within [0.60, 0.97]. The full
-Group A per-patient distribution still has to be saved before scoring (v1.0 §14 gate).
+Group A per-patient distribution is saved as `validation/group_A_official_oof_per_patient.csv`
+(46 patients, all evaluable; AUROC 0.156-0.999, median 0.9200; exactly the team's Group A).
+Two Group A patients are below 0.60: sub-036 (0.156) and sub-063 (0.547). sub-036 was also the
+outlier in the day-3 CBraMod check (0.30), so a below-chance generic model on this patient is
+reproducible across both models; worth a data check (labels/channels), reported as is.
 
 ## A11. Exploratory analyses (pilot patients only; not confirmatory)
 
@@ -257,9 +268,11 @@ Group A per-patient distribution still has to be saved before scoring (v1.0 §14
       windows (access log row 25). Not verifiable without raw EEG: which dropped windows were
       `impd` vs flat vs saturated (Tanishq's qc_log.csv records this).
 - [x] Edward: hyperparameters (A4) and headroom numbers (A10) confirmed (access log row 28).
-- [ ] Edward: refractory start point (A6): 300 s from the alarm onset, or from the episode end?
-      Answer from the code.
-- [ ] Edward: save the Group A per-patient generic AUROC list (46 values) for v1.0 §14.
+- [x] Edward: refractory starts at the end of the previous accepted episode (A6, row 31).
+- [x] Edward: Group A per-patient generic AUROC list saved (A10, row 31; closes v1.0 §14 gate).
+- [x] Edward reviewed `patient_set()`/`patient_data()`: weighting and masking match his rules
+      (row 31).
+- [ ] Team: confirm the run-wise montage fix (A4) - required only if the montage feature is used.
 - [x] Rehearsal pipeline built (`code/personalize.py rehearsal`); validated on Group B pilot
       against Edward's numbers (access log row 26). Refuses to run without an existing prereg tag.
 - [ ] (Superseded by the line above unless Edward runs it instead) Edward: implement the A4b rehearsal (10 nested 3-fold generic LightGBMs; 43 patients x 4
