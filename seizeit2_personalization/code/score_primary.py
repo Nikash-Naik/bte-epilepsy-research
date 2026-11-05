@@ -235,6 +235,8 @@ def main() -> None:
     ap.add_argument("--average", nargs="*", default=[], metavar="NAME=COL1,COL2",
                     help="variant whose per-patient metric is the mean over score columns, "
                          "e.g. other_patient=other_patient_s0,other_patient_s1")
+    ap.add_argument("--personalization-k", type=int,
+                    help="k used for personalization when it differs from the test-window --k (same-patient k-curve)")
     ap.add_argument("--label", default="", help="free text, e.g. 'exploratory pilot, Group B'")
     a = ap.parse_args()
 
@@ -268,6 +270,7 @@ def main() -> None:
     out, pp = run(df, a.reference, a.variants, a.confirmatory, averages)
     head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     out = {"label": a.label, "date": str(date.today()), "k": a.k, "gap_h": a.gap,
+           "personalization_k": a.personalization_k or a.k,
            "n_patients": int(len(pp)), "n_windows": int(len(df)),
            "primary_patients_scored": sorted(prim), "prereg_tag": a.prereg_tag, "prereg_tag_commit": tag_commit,
            "code_commit": head, "scores_file": str(a.scores),

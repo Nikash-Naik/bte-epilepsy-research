@@ -57,7 +57,7 @@ def plot(result: dict, pp: pd.DataFrame, variant: str, metric: str, out: Path) -
         a1.plot([r, v], [yi, yi], color=TEXT_2, linewidth=1, alpha=0.5, zorder=1)
     a1.scatter(d["ref"], y, s=26, facecolor=SURFACE, edgecolor=GENERIC, linewidth=1.6, zorder=2, label="Generic")
     a1.scatter(d["var"], y, s=26, color=PERSONAL, edgecolor=SURFACE, linewidth=0.8, zorder=3,
-               label=f"Personalized ({variant})")
+               label="Personalized" if variant == "personalized" else f"Personalized ({variant})")
     a1.set_yticks(list(y), labels, fontsize=6.5)
     a1.set_ylabel("Patient (sorted by gain)")
     a1.set_xlabel(f"Window-level {m} on identical test windows")
@@ -78,11 +78,13 @@ def plot(result: dict, pp: pd.DataFrame, variant: str, metric: str, out: Path) -
                 xy=(1.0, 0.02), xycoords="axes fraction", ha="right", va="bottom", fontsize=7, color=TEXT,
                 bbox={"boxstyle": "round,pad=0.3", "facecolor": SURFACE, "edgecolor": GRID})
 
-    title = f"{m} per patient, {result.get('label') or variant} (n = {s['n_patients']}; k = {result['k']}, gap {result['gap_h']} h)"
+    title = f"{m} per patient: {result.get('label') or variant}"
+    sub = f"n = {s['n_patients']}; k = {result.get('personalization_k', result['k'])}, gap {result['gap_h']} h"
     c = result.get("confirmatory")
     if c and c["variant"] == variant and metric == "auroc":
-        title += f"; paired t-test p = {c['p_two_sided']:.3g}"
-    top_in = 0.75  # room for title + legends, in inches
+        sub += f"; paired t-test p = {c['p_two_sided']:.3g}"
+    title += "\n" + sub
+    top_in = 0.95  # room for a two-line title + legends, in inches
     fig.subplots_adjust(left=0.1, right=0.98, bottom=0.45 / h + 0.04, top=1 - top_in / h, wspace=0.08)
     fig.suptitle(title, x=0.01, ha="left", va="top", fontsize=9, color=TEXT, y=1 - 0.08 / h)
     out.parent.mkdir(parents=True, exist_ok=True)
