@@ -188,6 +188,15 @@ v1.0 §10.2 states "No test-period window appears in any training set". `backgro
 was drawn from whole recordings and includes test-period windows (access log row 12).
 `docs/decisions.md` W2-1 lists two readings, strict or per-patient. **Not yet decided.**
 
+Evidence for the decision (pilot only, access log row 29; counts from `background_subsample/`):
+- Strict removes 56.6% of generic training windows and 57.6% of seizure windows (564 of 883
+  seizures lie in some patient's test period; sub-073 loses 99% of its seizure windows).
+- Group B pilot, k=1: generic median AUROC 0.916 (per-patient) vs 0.925 (strict); the SD of the
+  per-patient gain is 0.067 vs 0.094. At n=43 and dz=0.44 that is a detectable gain of about
+  0.030 vs 0.041 AUROC.
+- Per-patient never lets a patient's own test period train their model (fold isolation, G1);
+  strict additionally excludes other patients' test periods.
+
 ## A9. Sample size update (exact-gap pilot)
 
 Exact-start 6 h k=1 pilot, 29 Group B patients: mean AUROC gain +0.00596, SD **0.07514**.
