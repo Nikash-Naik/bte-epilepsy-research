@@ -1,7 +1,5 @@
 # Q10 LightGBM Strict-Exclusion Preflight Audit
 
-**Status:** Read-only validation completed; model fitting pending team authorization.
-
 ## Summary
 
 The five-fold generic LightGBM preflight was evaluated using the frozen SeizeIT2 splits, official feature tables, fixed background subsamples, and provisional strict test-period exclusion.
