@@ -119,7 +119,17 @@ class Generic:
             b = self.d.background_subsample(pid)
             if self.strict and pid in self.d.first_test_s:
                 b = b[b.abs_s + WIN <= self.d.first_test_s[pid] + 1e-6]
-            self._cache[pid] = (matrix(b, self.d.montage[pid], self.use_montage), b.label.to_numpy())
+            # Montage belongs to the recording, not the patient (BIDS). sub-069 and sub-070 switch
+            # from right to left in their last run; they enter generic training only.
+            # Fix proposed by Edward (Q10_RUNWISE_MONTAGE_PATCH_V2).
+            x = b[FEATS].astype(np.float32).replace([np.inf, -np.inf], np.nan)
+            if self.use_montage:
+                lookup = self.d.rec[self.d.rec.patient_id == pid].set_index("run").montage
+                values = b.run.map(lookup)
+                if values.isna().any() or not values.isin(MONTAGES).all():
+                    raise ValueError(f"{pid}: missing or unknown recording montage")
+                x["montage"] = pd.Categorical(values.to_numpy(), categories=MONTAGES)
+            self._cache[pid] = (x.reset_index(drop=True), b.label.to_numpy())
             self.ids[pid] = b[["run", "start_s", "label"]].reset_index(drop=True)
         return self._cache[pid]
 
@@ -130,7 +140,7 @@ class Generic:
         return x, y, balanced(y, 1.0)
 
 
-OVERLAP_RULE = "error"  # set from --overlap-rule; see amendment A3c
+OVERLAP_RULE = "earliest"  # amendment v1.1 A3c; set from --overlap-rule
 
 
 def seizure_windows(df: pd.DataFrame, sz: pd.DataFrame) -> list[np.ndarray]:
@@ -155,10 +165,18 @@ def seizure_windows(df: pd.DataFrame, sz: pd.DataFrame) -> list[np.ndarray]:
     return out
 
 
+def assert_montage(d: Data, pid: str, runs, expected: str, what: str) -> None:
+    """Patient/test/donor windows are labelled with one montage; check every run used has it."""
+    rec = d.rec[(d.rec.patient_id == pid) & d.rec.run.isin({int(r) for r in runs})]
+    got = set(rec.montage)
+    assert got == {expected}, f"{pid}: {what} runs have montage {sorted(got)}, expected {expected}"
+
+
 def patient_data(d: Data, pid: str, k: int, per: pd.Series, feats: pd.DataFrame | None = None):
     """(background frame, list of k seizure frames) for P_k, with masking applied."""
     f = d.features(pid) if feats is None else feats
     f = f[f.run <= int(per.pers_last_run)]
+    assert_montage(d, pid, f.run, d.montage[pid], "personalization")
     s = d.sz[(d.sz.patient_id == pid) & (d.sz.run <= int(per.pers_last_run))]
     keep = np.ones(len(f), bool)
     for z in s[s.seizure_no > k].itertuples():  # masked seizures + margin, within the run
@@ -173,9 +191,11 @@ def patient_data(d: Data, pid: str, k: int, per: pd.Series, feats: pd.DataFrame 
     return bg, seiz
 
 
-def donor_seizures(d: Data, donor: str, k: int) -> list[pd.DataFrame]:
+def donor_seizures(d: Data, donor: str, k: int, recipient_montage: str | None = None) -> list[pd.DataFrame]:
     f = d.features(donor)
     s = d.sz[(d.sz.patient_id == donor) & (d.sz.seizure_no <= k)]
+    if recipient_montage is not None:  # donated seizures are labelled with the recipient's montage
+        assert_montage(d, donor, s.run, recipient_montage, "donated seizure")
     return [f[m] for m in seizure_windows(f, s)]
 
 
@@ -194,6 +214,7 @@ def test_windows(d: Data, pid: str, per: pd.Series, feats: pd.DataFrame | None =
     t = f[f.abs_s >= per.test_start_h * 3600 - 1e-6]
     t = t[t.abs_s + WIN <= per.test_end_h * 3600 + 1e-6]
     assert t.label.nunique() == 2, f"{pid}: test period lacks both classes"
+    assert_montage(d, pid, t.run, d.montage[pid], "test")
     return t
 
 
@@ -360,7 +381,7 @@ def run_score(d: Data, args) -> None:
             for seed in (0, 1):
                 donor = donors[(pid, seed)]
                 assert donor and d.fold_of[donor] != f and d.montage[donor] == d.montage[pid], (pid, seed, donor)
-                px, py, pw = patient_set(bg, donor_seizures(d, donor, k), w, d.montage[pid], args.montage)
+                px, py, pw = patient_set(bg, donor_seizures(d, donor, k, d.montage[pid]), w, d.montage[pid], args.montage)
                 out[f"other_patient_s{seed}"] = personalized_model(gx, gy, gw, px, py, pw).predict_proba(tx)[:, 1]
         rows.append(out)
         print(f"[{i}/{len(cohort)}] {pid}: {len(t):,} test windows ({time.time() - t_start:.0f}s elapsed)", flush=True)
@@ -403,7 +424,7 @@ def main() -> None:
     ap.add_argument("--variants", nargs="+", default=["personalized", "background_only", "other_patient"],
                     choices=["personalized", "background_only", "other_patient"])
     ap.add_argument("--w-selection", type=Path, help="score mode: w_selection.json from select_w.py")
-    ap.add_argument("--overlap-rule", choices=["error", "earliest"], default="error",
+    ap.add_argument("--overlap-rule", choices=["error", "earliest"], default="earliest",
                     help="windows inside two overlapping seizure annotations (amendment A3c)")
     a = ap.parse_args()
     global OVERLAP_RULE

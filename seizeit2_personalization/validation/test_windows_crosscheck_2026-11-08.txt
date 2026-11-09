@@ -1,0 +1,16 @@
+Cross-check of Tanishq's SeizeIT2/test_windows/ against code/personalize.py test_windows()
+(positions and labels only; no feature values, no models). 2026-11-08.
+
+config                 patients  rows        only_Tanishq  only_pipeline  label_mismatch  seizure_windows
+k3_6h                  43 (=)    8,754,489   0             25             0               21,706
+k5_6h_kcurve_common    28 (=)    5,122,985   0             12             0               17,262
+k3_12h                 37 (=)    7,210,279   0             21             0               18,807
+k3_24h                 27 (=)    4,793,976   0             17             0               12,397
+k1_6h                  72 (=)    17,867,389  0             30             0               29,119
+
+Every "only_pipeline" window is the first test window of its patient, starts exactly at the frozen
+test boundary, and is labelled 0. Cause: test_first_run_offset_s carries floating-point residue
+from hours -> seconds (e.g. sub-001 8525.000000000005), so a strict start_s >= offset comparison
+drops the window that starts exactly on the boundary. Boundaries are whole seconds (integer
+durations and onsets). Frozen rule: test windows begin "at or after" the boundary, so the window
+belongs in the test set. Fix: compare start_s >= offset - 1e-6 (or round the offset).
