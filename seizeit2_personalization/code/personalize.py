@@ -140,7 +140,7 @@ class Generic:
         return x, y, balanced(y, 1.0)
 
 
-OVERLAP_RULE = "error"  # set from --overlap-rule; see amendment A3c
+OVERLAP_RULE = "earliest"  # amendment v1.1 A3c; set from --overlap-rule
 
 
 def seizure_windows(df: pd.DataFrame, sz: pd.DataFrame) -> list[np.ndarray]:
@@ -424,7 +424,7 @@ def main() -> None:
     ap.add_argument("--variants", nargs="+", default=["personalized", "background_only", "other_patient"],
                     choices=["personalized", "background_only", "other_patient"])
     ap.add_argument("--w-selection", type=Path, help="score mode: w_selection.json from select_w.py")
-    ap.add_argument("--overlap-rule", choices=["error", "earliest"], default="error",
+    ap.add_argument("--overlap-rule", choices=["error", "earliest"], default="earliest",
                     help="windows inside two overlapping seizure annotations (amendment A3c)")
     a = ap.parse_args()
     global OVERLAP_RULE

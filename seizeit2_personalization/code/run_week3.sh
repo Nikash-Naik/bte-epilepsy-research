@@ -3,10 +3,10 @@
 # Run from seizeit2_personalization/ ONLY after prereg-v1.1 is tagged and every Section 14 gate is
 # cleared. Every primary-patient step refuses to run without an existing tag.
 #
-# Fill these in from the v1.1 decisions before running:
-#   GENERIC_RULE  strict | per-patient   (W2-1; amendment A8)
-#   MONTAGE       --montage | ""          (A4)
-#   OVERLAP       earliest                (A3c; sub-055)
+# Frozen v1.1 settings (prereg_amendment_v1.1.md):
+#   GENERIC_RULE  per-patient   (A8)
+#   MONTAGE       --montage     (A4; run-wise montage feature, LightGBM only)
+#   OVERLAP       earliest      (A3c; sub-055)
 set -euo pipefail
 
 TAG=prereg-v1.1
@@ -15,9 +15,9 @@ FEAT2=${FEAT2:?set FEAT2 to the second features/ folder}
 BG=${BG:?set BG to the background_subsample/ folder}
 OUT=${OUT:?set OUT to a results folder outside the repo}
 PY=${PY:-python}
-GENERIC_RULE=${GENERIC_RULE:?set GENERIC_RULE to strict or per-patient}
-MONTAGE=${MONTAGE-}
-OVERLAP=${OVERLAP:?set OVERLAP (e.g. earliest)}
+GENERIC_RULE=${GENERIC_RULE:-per-patient}
+MONTAGE=${MONTAGE---montage}
+OVERLAP=${OVERLAP:-earliest}
 
 git rev-parse "$TAG^{commit}" >/dev/null   # stop here if the tag does not exist
 mkdir -p "$OUT"

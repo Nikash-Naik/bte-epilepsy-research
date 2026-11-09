@@ -161,7 +161,18 @@ Recompute and compare these hashes before freezing; they are not hashes of this 
 
 | Date | What changed | Why | Label |
 |---|---|---|---|
-| | | | |
+| 2026-11-04 | CBraMod named as strongest model; no montage feature for the probe (A2) | Day-3 rule result; keep the selected configuration | Pre-outcome amendment v1.1 (not outcome-informed; v1.0 §14 step 6) |
+| 2026-11-04 | Numeric QC definitions; exact background-subsample draw; 1e-6 s test-boundary tolerance (A3) | Implementation details fixed | Pre-outcome amendment v1.1 (not outcome-informed; v1.0 §14 step 6) |
+| 2026-11-08 | Overlapping annotations: earliest-onset assignment (A3c) | v1.0 silent; sub-055 | Pre-outcome amendment v1.1 (not outcome-informed; v1.0 §14 step 6) |
+| 2026-11-08 | Straddling seizures: tail windows kept, not a test seizure, alarms on the tail ignored (A3d) | v1.0 silent on event handling | Pre-outcome amendment v1.1 (not outcome-informed; v1.0 §14 step 6) |
+| 2026-11-04 | Montage categorical feature (run-wise); fixed LightGBM hyperparameters (A4) | Generalized-montage channel meaning; mixed-montage recordings; reproducibility | Pre-outcome amendment v1.1 (not outcome-informed; v1.0 §14 step 6) |
+| 2026-11-04 | w chosen per outer fold by nested, sealed rehearsal at k=3 (A4b), replacing w=1 | Restore the proposal's training-fold simulation; pilot choice was at k=1 | Pre-outcome amendment v1.1 (not outcome-informed; v1.0 §14 step 6) |
+| 2026-11-04 | AUPRC gain and sensitivity at 1/2/5 FA/day secondaries (A5) | AUROC overstates usability at ~1:800 prevalence (pilot) | Pre-outcome amendment v1.1 (not outcome-informed; v1.0 §14 step 6) |
+| 2026-11-04 | Postprocessing rule; FA-rate cut-offs replace Youden's J (A6, A7) | Specify event metrics | Pre-outcome amendment v1.1 (not outcome-informed; v1.0 §14 step 6) |
+| 2026-11-08 | Per-patient reading of the test-period training rule (A8) | Standard leave-patients-out; strict costs power (pilot SD 0.094 vs 0.067) | Pre-outcome amendment v1.1 (not outcome-informed; v1.0 §14 step 6) |
+| 2026-11-04 | Detectable effect 0.0343 → 0.0331 (A9) | Exact-gap pilot SD | Pre-outcome amendment v1.1 (not outcome-informed; v1.0 §14 step 6) |
+
+Full text of these entries: `prereg_amendment_v1.1.md` (tag `prereg-v1.1`).
 
 ## 14. Freeze record and pre-scoring gates
 
