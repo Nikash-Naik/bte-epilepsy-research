@@ -29,8 +29,12 @@ SP="--recordings data_summary/recordings_exact.csv --splits splits_exact --allow
 AVG="--average other_patient=other_patient_s0,other_patient_s1"
 
 # 0. Sealed w choice (amendment A4b). Never run select_w.py with --unseal before step 3 is done.
-$PY code/personalize.py rehearsal $DATA --out "$OUT/w_rehearsal.csv"
-$PY code/select_w.py --rehearsal "$OUT/w_rehearsal.csv" --splits splits_exact --out "$OUT/w_selection.json"
+if [ -f "$OUT/w_selection.json" ] && [ -f "$OUT/w_rehearsal.csv" ]; then
+  echo "reusing sealed w selection in $OUT (delete it to rerun the rehearsal)"
+else
+  $PY code/personalize.py rehearsal $DATA --out "$OUT/w_rehearsal.csv"
+  $PY code/select_w.py --rehearsal "$OUT/w_rehearsal.csv" --splits splits_exact --out "$OUT/w_selection.json"
+fi
 W="--w-selection $OUT/w_selection.json"
 
 # 1. Scores. name : k gap test_k
