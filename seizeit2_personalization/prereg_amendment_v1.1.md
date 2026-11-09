@@ -95,6 +95,24 @@ Options:
 unaffected (it starts >= 6 recorded hours after these seizures), and event metrics already
 handle overlaps (event spec D5).
 
+## A3d. Seizures straddling the test boundary
+
+Found by Tanishq while building `test_windows/` (access log row 32). In two configurations a seizure
+starts in the gap and ends after the test boundary: sub-060 (run 2; starts 135 s before, ends 14 s
+after; k=1 and k=3 at 12 h) and sub-072 (run 19; starts 327 s before, ends 115 s after; k=1 and k=3
+at 24 h). No other eligible configuration has one; the primary k=3, 6 h analysis is unaffected.
+
+Frozen behaviour, kept (no deviation):
+- Window level (AUROC, AUPRC): every window starting at or after the boundary is a test window,
+  labelled from the annotations (v1.0 Section 3), so the tail windows are test windows labelled
+  seizure. `test_windows/` and `code/personalize.py` both do this.
+- Seizure level: a test seizure is one whose onset is at or after the boundary
+  (`seizeit2_protocol.compute_period`), so a straddling seizure is not a test seizure
+  (`n_test_seizures` = 19 for sub-060 at 12 h and 2 for sub-072 at 24 h).
+
+Event metrics (proposed, needs team agreement): a straddling seizure is not in the sensitivity
+denominator, and an alarm overlapping its tail is neither a detection nor a false alarm.
+
 ## A4. Feature model: montage feature and fixed hyperparameters
 
 - **Montage feature (team decision 2026-11-04).** `EEGMontage` (`left`, `right`, `generalized`)
@@ -260,6 +278,8 @@ reproducible across both models; worth a data check (labels/channels), reported 
       the `donors.csv` hash; record here).
 - [ ] Overlapping seizures (A3c): adopt option 1 (earliest-onset assignment)? Pipeline default
       refuses until decided.
+- [ ] Straddling seizures (A3d): event metrics ignore alarms on the tail of a seizure that began
+      before the test boundary (neither detection nor false alarm)?
 - [ ] Montage feature for the strongest model: append one-hot montage to the probe input, or
       feature model only?
 - [x] Edward: `features_full/` covered only the 75 pilot patients; no model trained, tuned or
