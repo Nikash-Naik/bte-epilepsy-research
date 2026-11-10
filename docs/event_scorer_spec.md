@@ -65,8 +65,8 @@ EPFL), applied to the postprocessed alarms (§4 steps 2–4).
 
 Notes: "false alarm" here means any alarm on background-only data. For a short P_k (e.g. 5 h), the
 limit can be below one alarm (1 per 24 h × 5 h = 0.2), so the cut-off becomes the lowest one with
-**zero** alarms. Which training-fold windows the generic cut-off may use follows the A8 decision
-(strict or per-patient).
+**zero** alarms. Training-fold windows for the generic cut-off follow the frozen per-patient rule
+(A8). Masked windows count as absent, so the 30 s average restarts after them (D2).
 
 ## 4. Pipeline
 
