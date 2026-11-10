@@ -41,6 +41,7 @@ W="--w-selection $OUT/w_selection.json"
 CONFIGS="primary_k3_g6:3:6:3 k1_g6:1:6:1 k5_g6:5:6:5 same_k1:1:6:5 same_k3:3:6:5 same_k5:5:6:5 k3_g12:3:12:3 k3_g24:3:24:3"
 for c in $CONFIGS; do
   IFS=: read -r name k gap tk <<<"$c"
+  if [ -f "$OUT/scores_${name}_meta.json" ]; then echo "reusing scores_$name"; continue; fi
   $PY code/personalize.py score $DATA $W --patients all --k "$k" --gap "$gap" --test-k "$tk" \
       --out "$OUT/scores_$name.csv.gz"
 done

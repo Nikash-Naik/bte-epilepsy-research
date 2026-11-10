@@ -172,6 +172,10 @@ Recompute and compare these hashes before freezing; they are not hashes of this 
 | 2026-11-08 | Per-patient reading of the test-period training rule (A8) | Standard leave-patients-out; strict costs power (pilot SD 0.094 vs 0.067) | Pre-outcome amendment v1.1 (not outcome-informed; v1.0 §14 step 6) |
 | 2026-11-04 | Detectable effect 0.0343 → 0.0331 (A9) | Exact-gap pilot SD | Pre-outcome amendment v1.1 (not outcome-informed; v1.0 §14 step 6) |
 
+| 2026-11-09 | Scope of the v1.1 A15 pre-scoring gates: the open gates (Tanishq's test-window rebuild, the CBraMod leak audit and learning-rate/epoch grid, the event-scorer spec) block only the analyses that use those artefacts (cross-checks against `test_windows/`, CBraMod, event metrics). LightGBM window-level analyses (AUROC, AUPRC) proceed once their own G1-G4 leak checks pass | To finish on schedule; none of these gates is an input to the LightGBM window-level results (`personalize.py` selects its own test windows) | Pre-outcome deviation (decided by Sindhya 2026-11-09 before any primary-43 score existed) |
+| 2026-11-09 | A7 clarification: false alarms used to choose a cut-off are counted after the complete event pipeline (A6 steps plus the 90 s merge and 5 min split, event spec §4 steps 2-5), exactly as on the test period | An operating point must be defined by the same quantity that is reported (A5); answers event spec D10 | Pre-outcome deviation (decided by Sindhya 2026-11-09 before any primary-43 score existed) |
+| 2026-11-09 | CBraMod personalization settings (fills `prereg/prereg.md` §2.4): patient weight = the A4b w_f of each fold (w = 1 in all folds); learning rate {0.0001, 0.001, 0.01} x epochs {1, 5} chosen per outer fold by the A4b nested, sealed rehearsal at k=3 (highest mean AUROC gain; ties to the smaller learning rate, then fewer epochs) | v1.1 left the grid unspecified; same nested, sealed procedure as A4b | Pre-outcome deviation (decided by Sindhya 2026-11-09 before any primary-43 score existed) |
+
 Full text of these entries: `prereg_amendment_v1.1.md` (tag `prereg-v1.1`).
 
 ## 14. Freeze record and pre-scoring gates
