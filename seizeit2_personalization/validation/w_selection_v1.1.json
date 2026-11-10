@@ -1,0 +1,19 @@
+{
+  "rule": "per outer fold: argmax mean AUROC gain over w in [1, 5, 10, 20] at k=3, gap 6 h; ties to smaller w; nested 3-fold generic models",
+  "rehearsal_sha256": "a395bdf955bbf3f6b879a2cd2216d7308c884192b1fd50afbbaa8db6a1598f91",
+  "w_by_fold": {
+    "0": 1,
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1
+  },
+  "n_rehearsal_patients_by_fold": {
+    "0": 34,
+    "1": 34,
+    "2": 34,
+    "3": 35,
+    "4": 35
+  },
+  "sealed": true
+}
