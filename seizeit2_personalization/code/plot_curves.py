@@ -74,6 +74,7 @@ def main() -> None:
             xs = [float(v) for v in a.xvals.split(",")]
         offsets = {0: -0.08, 1: 0.0, 2: 0.08}
         span = (max(xs) - min(xs)) or 1
+        ends = []
         for j, (key, label, color, marker) in enumerate(SERIES):
             got = [(x, p["variants"][key][a.metric]) for x, p in zip(xs, pts) if key in p["variants"]]
             if not got:
@@ -84,7 +85,17 @@ def main() -> None:
             hi = [s["bootstrap_ci95_mean"][1] - s["mean_gain"] for _, s in got]
             ax.errorbar(xx, yy, yerr=[lo, hi], color=color, linewidth=2, marker=marker, markersize=6,
                         markeredgecolor=SURFACE, markeredgewidth=1, elinewidth=1, capsize=0, label=label, zorder=3)
-            ax.annotate(label.split(" ")[0], xy=(xx[-1], yy[-1]), xytext=(6, 0), textcoords="offset points",
+            ends.append([yy[-1], xx[-1], label.split(" ")[0]])
+        # end labels: keep at least 11 points apart vertically so close lines don't collide
+        ax.figure.canvas.draw()
+        to_px = ax.transData.transform
+        ends.sort(key=lambda e: e[0])
+        ypx = [to_px((e[1], e[0]))[1] for e in ends]
+        for i in range(1, len(ypx)):
+            ypx[i] = max(ypx[i], ypx[i - 1] + 11 * ax.figure.dpi / 72)
+        for (y, x, text), yp in zip(ends, ypx):
+            dy = (yp - to_px((x, y))[1]) * 72 / ax.figure.dpi
+            ax.annotate(text, xy=(x, y), xytext=(6, dy), textcoords="offset points",
                         va="center", fontsize=7, color=TEXT)
         ax.set_xticks(xs, [f"{x:g}" for x in xs])
         ax.set_xlim(min(xs) - span * 0.12, max(xs) + span * 0.45)
