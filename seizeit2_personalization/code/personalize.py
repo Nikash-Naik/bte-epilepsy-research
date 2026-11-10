@@ -192,11 +192,19 @@ def patient_data(d: Data, pid: str, k: int, per: pd.Series, feats: pd.DataFrame 
 
 
 def donor_seizures(d: Data, donor: str, k: int, recipient_montage: str | None = None) -> list[pd.DataFrame]:
+    """The donor's first k seizures that have usable windows (prereg.md §13, 2026-11-09).
+
+    A seizure whose windows were all removed by QC is skipped (only sub-122 seizure 3 in the
+    dataset), so the control still carries k seizures.
+    """
     f = d.features(donor)
-    s = d.sz[(d.sz.patient_id == donor) & (d.sz.seizure_no <= k)]
+    s = d.sz[d.sz.patient_id == donor].sort_values(["run", "onset_s"])
+    masks = seizure_windows(f, s)
+    used = [i for i, m in enumerate(masks) if m.any()][:k]
+    assert len(used) == k, f"donor {donor}: fewer than {k} seizures with usable windows"
     if recipient_montage is not None:  # donated seizures are labelled with the recipient's montage
-        assert_montage(d, donor, s.run, recipient_montage, "donated seizure")
-    return [f[m] for m in seizure_windows(f, s)]
+        assert_montage(d, donor, s.iloc[used].run, recipient_montage, "donated seizure")
+    return [f[masks[i]] for i in used]
 
 
 def patient_set(bg: pd.DataFrame, seiz: list[pd.DataFrame], w: float, montage: str, use_montage: bool):
