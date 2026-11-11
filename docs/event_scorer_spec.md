@@ -52,7 +52,7 @@ EPFL), applied to the postprocessed alarms (§4 steps 2–4).
 | D7 | Cut-off rule | **False-alarm-rate cut-offs (A7), replacing Youden's J.** For each target r in {1, 2, 5} false alarms per 24 h: the **lowest** cut-off at which the postprocessed background gives **≤ r** false alarms per 24 h on the permitted data (table below) | Team decision (A6–A7). Reporting three targets side by side shows the trade-off without naming one number as acceptable (proposal) |
 | D8 | SzCORE merge (90 s) and split (5 min) | **Kept, applied after postprocessing** (A6). Split pieces are scored as separate alarms | Frozen in A6. The merge cannot fire on real alarms, because accepted alarms in a run are at least 300 s apart; it stays so the step matches the frozen definition |
 | D9 | Refractory start; average after a reset | Refractory runs 300 s from the **end of the previous accepted alarm episode** (A6). A suppressed episode does not restart it. The average restarts at each run start and after dropped windows (A6). **OPEN:** while fewer than 30 valid windows are available after a restart, is the average taken over those windows, or is there no score yet? Copy Edward's code | Details of Edward's `smooth30_refractory300`; the spec copies them rather than choosing |
-| D10 | Which alarm count sets the cut-off | A7 counts "postprocessed" false alarms: steps 2–4 of §4, before merge and split. **To confirm with Sindhya**, since a 10-minute false episode then counts as 1 for the cut-off and 2 on the test period | Literal reading of A6–A7 |
+| D10 | Which alarm count sets the cut-off | False alarms for the cut-off are counted **after merge and split** (§4 steps 2–5), exactly as on the test period. A 10-minute false episode therefore counts 2 for the cut-off and 2 on test, so the operating point matches what is reported | Sindhya, 2026-11-10; logged as a clarification in prereg.md §13 |
 | D11 | Seizures straddling the test boundary (A3d; sub-060, sub-072 at 12 h / 24 h gaps, none at k=3, 6 h) | Not in the sensitivity denominator. An alarm overlapping the seizure's tail is **neither a detection nor a false alarm** | Frozen in A3d |
 
 **Cut-off data (A7).** The test period is never used.
@@ -63,7 +63,7 @@ EPFL), applied to the postprocessed alarms (§4 steps 2–4).
 | Personalized k = 1/3/5, background-only, other-patient | the test patient's P_k background windows, masked windows excluded | that variant's |
 | Threshold-only | the test patient's P_k background windows, masked windows excluded | **generic** (only the cut-off changes) |
 
-Notes: "false alarm" here means any alarm on background-only data. For a short P_k (e.g. 5 h), the
+Notes: "false alarm" here means any alarm on background-only data, counted after merge and split (D10). For a short P_k (e.g. 5 h), the
 limit can be below one alarm (1 per 24 h × 5 h = 0.2), so the cut-off becomes the lowest one with
 **zero** alarms. Training-fold windows for the generic cut-off follow the frozen per-patient rule
 (A8). Masked windows count as absent, so the 30 s average restarts after them (D2).
@@ -127,3 +127,4 @@ T13 is the cost of a refractory period: a false alarm shortly before a seizure c
 | 2026-11-01 | v1: D0–D7, Youden's J cut-off, SzCORE merge/split pending team | First specification |
 | 2026-11-08 | v2: false-alarm-rate cut-offs at 1/2/5 per 24 h (D7); A6 postprocessing added (§4 steps 2–4); 30 s / 60 s tolerances confirmed; merge and split dropped (D8); D9 open for Edward; toy cases T5, T6, T8, T10 revised, T12–T14 added; D1a reason corrected (labels are "fully inside a seizure", not midpoint) | Amendment v1.1 A5–A7 draft, decided before any primary scoring |
 | 2026-11-09 | v3: merge and split restored (D8), correcting v2, which dropped them against frozen A6; refractory start and average restart taken from A6 (D9); D10 and D11 added; T12 and T14 revised, T15–T16 added | Align with frozen v1.1, before any primary scoring |
+| 2026-11-10 | v4: D10 settled: cut-off false alarms counted after merge and split, as on test | Sindhya's clarification (prereg.md §13), before any event metrics |
