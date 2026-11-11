@@ -3,7 +3,7 @@
 Usage: python scripts/train_generic_strong.py --emb DIR --folds folds.csv --out generic_strong
                                               [--strict-test-periods] [--nested]
   --emb     CBraMod embeddings of the fixed 10:1 background_subsample/ windows (scripts/embed_windows.py)
-  --folds   team folds.csv: one row per patient with columns patient, fold
+  --folds   team splits_exact/folds.csv: one row per patient with columns patient_id, fold
   --strict-test-periods   drop every window at or after the patient's earliest test-period start
             (k=1, 6 h gap; later test starts are all at or after it). docs/decisions.md W2-1
   --nested  also train the 10 probes on 3 folds (one per pair of excluded folds) used by the

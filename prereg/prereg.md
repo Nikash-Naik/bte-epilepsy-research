@@ -1,8 +1,8 @@
-# Preregistered protocol (DRAFT)
+# Preregistered protocol (SUPERSEDED DRAFT)
 
-> **Status:** draft. Final only when the team commits it together with `folds.csv` and
-> `periods_k.csv` and tags the commit (proposal, Step 5 row 4). Any change after a test period
-> is scored is labelled exploratory.
+> **Status:** superseded. The frozen protocol is `seizeit2_personalization/prereg.md` (tag
+> `prereg-v1.0`, 2026-11-02). Where the two differ, the frozen protocol applies. Kept only for
+> section 2, the record of how CBraMod was chosen, which the frozen protocol does not include.
 
 ## 1. Eligibility definitions (agreed 2026-10-26)
 
