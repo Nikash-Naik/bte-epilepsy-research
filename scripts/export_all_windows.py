@@ -1,7 +1,8 @@
 """Export EVERY 2 s window for one SeizeIT2 patient as raw 200 Hz EEG (.npz).
 
 Written by Tanishq (2026-11-10); small robustness fixes by Nikash (patient-ID spelling, a clear
-message when the aws CLI is missing or a download fails, atomic write). Preprocessing unchanged.
+message when the aws CLI is missing or a download fails, atomic write, the same two channels in the
+same order in every run). Preprocessing unchanged.
 
 Same preprocessing as the Week 2 subsample export (raw_windows_200hz/):
 0.5-40 Hz band-pass, 50 Hz notch, resample to 200 Hz, volts -> microvolts.
@@ -75,6 +76,11 @@ def export_patient_all(p, out_dir, feat_dir=FEAT_DIR, tmp=TMP, loader=None, down
     start_v = np.rint(win["start_s"].values.astype(float)).astype(np.int64)
     for r in runs:
         data, names = loader(folder, r)          # one run in memory at a time
+        names = list(names)
+        if len(names) != 2 or data.shape[0] != 2:
+            raise ValueError(f"{p} run {r}: expected 2 channels, got {names} (data {data.shape})")
+        if ch_names is not None and names != ch_names:
+            raise ValueError(f"{p} run {r}: channels {names} differ from earlier runs {ch_names}")
         ch_names = ch_names or names
         rows = np.where(run_v == r)[0]
         s = start_v[rows] * FS_NEW

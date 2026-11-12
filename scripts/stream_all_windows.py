@@ -12,8 +12,8 @@ any patient is personalized (A4b, docs/decisions.md W2-12):
 An embedding made in pass 1 stays on local disk for pass 2 while at least --keep-free-gb GB are
 free; otherwise it is deleted and remade in pass 2 (same window -> same embedding).
 
-With --raw-sub (Tanishq's raw_windows_200hz/), every exported patient is first checked against its
-10:1 subsample file: every subsample window must be in the export, with the same label and the same
+With --raw-sub (Tanishq's raw_windows_200hz/; required with --patients all), every exported
+patient is first checked against its 10:1 subsample file: every subsample window must be in the export, with the same label and the same
 EEG to within 0.001 uV. Otherwise the loop stops, before anything is embedded or scored.
 
 Usage (Colab, GPU runtime; !pip install -q awscli first):
@@ -75,7 +75,8 @@ def parse(argv=None):
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--features", type=Path, default=Path(EX.FEAT_DIR))
     ap.add_argument("--tmp", type=Path, default=Path("/content/stream"))
-    ap.add_argument("--raw-sub", type=Path, help="raw_windows_200hz/: check each export against it")
+    ap.add_argument("--raw-sub", type=Path, help="raw_windows_200hz/: check each export against it "
+                    "(required with --patients all)")
     ap.add_argument("--w-selection", type=Path, default=PS.W_SELECTION)
     ap.add_argument("--patients", choices=["pilot", "all"], default="pilot")
     ap.add_argument("--freeze-tag")
@@ -108,6 +109,9 @@ def default_embedder(batch: int, log: Path):
 
 def main(argv=None, exporter=None, embedder=None) -> None:
     args = parse(argv)
+    if args.patients == "all" and args.raw_sub is None:
+        sys.exit("--raw-sub is required with --patients all: every primary-run export must be checked "
+                 "against its raw_windows_200hz/ subsample file.")
     if REPO in args.out.resolve().parents:
         sys.exit("--out must be outside the repository: scores are never committed.")
     emb_all, raw_dir = args.tmp / "emb_all", args.tmp / "raw_all"
@@ -126,6 +130,11 @@ def main(argv=None, exporter=None, embedder=None) -> None:
     study = PS.Study(ns())
     state_path = args.out / "stream_state.json"
     state = json.loads(state_path.read_text()) if state_path.exists() else {"rehearsed": []}
+
+    def save_state() -> None:  # atomic: an interruption leaves the old or the new file, never half of one
+        tmp = state_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(state))
+        os.replace(tmp, state_path)
 
     def emb_path(p):
         return emb_all / f"sub-{p}.npz"
@@ -157,7 +166,7 @@ def main(argv=None, exporter=None, embedder=None) -> None:
             ensure(p)
             PS.simulate(study, ns(k=args.sim_k, only=[p]))
             state["rehearsed"].append(p)
-            state_path.write_text(json.dumps(state))
+            save_state()
             free_gb = shutil.disk_usage(args.tmp).free / 1e9
             if p not in needed_later or free_gb < args.keep_free_gb:
                 drop(p)
