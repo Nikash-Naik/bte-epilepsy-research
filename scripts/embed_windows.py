@@ -1,8 +1,8 @@
 """Turn raw windows into frozen CBraMod embeddings, one patient at a time.
 
 Usage: python scripts/embed_windows.py --windows DIR --out DIR [--log FILE] [patients ...]
-  --windows  one sub-XXX.npz per patient (X: n x 2 x 400 at 200 Hz, run, start_s, label, ch_names)
-  --out      one sub-XXX.npz per patient (emb: n x 800 float16, plus run, start_s, label, ch_names)
+  --windows  one sub-XXX.npz per patient (X: n x 2 x 400 at 200 Hz, run, start_s, label[, ch_names])
+  --out      one sub-XXX.npz per patient (emb: n x 800 float16, plus run, start_s, label[, ch_names])
 
 Checkpointing: a patient whose output already exists is skipped, and outputs are written to a
 temporary name then renamed, so a Colab timeout loses at most the patient in progress.
@@ -56,22 +56,35 @@ def main() -> None:
         files = [f for f in files if f.stem.split("-")[1] in set(args.patients)]
     for f in files:
         dest = args.out / f.name
-        if dest.exists():
-            continue
-        t0 = time.time()
-        d = np.load(f)
-        emb = embed(model, d["X"], device, args.batch)
-        tmp = dest.with_suffix(".tmp.npz")
-        np.savez(tmp, emb=emb, run=d["run"], start_s=d["start_s"], label=d["label"], ch_names=d["ch_names"])
-        tmp.rename(dest)
-        seconds = time.time() - t0
-        new = not log.exists()
-        with open(log, "a", newline="") as fh:
-            w = csv.writer(fh)
-            if new:
-                w.writerow(["utc", "patient", "n_windows", "seconds", "device"])
-            w.writerow([datetime.now(timezone.utc).isoformat(timespec="seconds"), f.stem, len(emb), round(seconds, 1), gpu])
-        print(f"{f.stem}: {len(emb)} windows in {seconds:.1f} s", flush=True)
+        if not dest.exists():
+            embed_file(model, f, dest, device, gpu, args.batch, log)
+
+
+def embed_file(model, f: Path, dest: Path, device: str, gpu: str, batch: int, log: Path) -> int:
+    """Embed one patient's raw-window file into dest (atomic), log the time; returns the window count."""
+    t0 = time.time()
+    d = np.load(f)
+    missing = {"X", "run", "start_s", "label"} - set(d.files)
+    if missing:
+        raise SystemExit(f"{f.name}: missing {sorted(missing)} (has {d.files})")
+    X = d["X"].astype(np.float32, copy=False)
+    if X.ndim != 3 or X.shape[1:] != (2, 400) or not len(X) == len(d["run"]) == len(d["start_s"]) == len(d["label"]):
+        raise SystemExit(f"{f.name}: X {X.shape}, run/start_s/label {len(d['run'])}/{len(d['start_s'])}/{len(d['label'])}")
+    emb = embed(model, X, device, batch)
+    tmp = dest.with_suffix(".tmp.npz")
+    # channel names are optional (Tanishq's files use "channels"); carried through, never read downstream
+    extra = {k: d[k] for k in ("ch_names", "channels") if k in d.files}
+    np.savez(tmp, emb=emb, run=d["run"], start_s=d["start_s"], label=d["label"], **extra)
+    tmp.rename(dest)
+    seconds = time.time() - t0
+    new = not log.exists()
+    with open(log, "a", newline="") as fh:
+        w = csv.writer(fh)
+        if new:
+            w.writerow(["utc", "patient", "n_windows", "seconds", "device"])
+        w.writerow([datetime.now(timezone.utc).isoformat(timespec="seconds"), f.stem, len(emb), round(seconds, 1), gpu])
+    print(f"{f.stem}: {len(emb)} windows in {seconds:.1f} s", flush=True)
+    return len(emb)
 
 
 if __name__ == "__main__":
