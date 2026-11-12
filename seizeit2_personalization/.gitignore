@@ -2,6 +2,10 @@
 *.parquet
 data/
 __pycache__/
-# Annotation-derived tables (recordings/seizures/people_left): kept local until the
-# licence question (CC0 vs CC BY-NC-ND 4.0) is resolved; see prereg.md Section 2.
-data_summary/
+# Annotation-derived tables: kept local until the licence question (CC0 vs CC BY-NC-ND 4.0) is
+# resolved; see prereg.md Section 2. Exception (2026-11-12, access log row 42): the two inputs
+# that splits_exact/ was built from are tracked so teammates can reproduce splits and leak checks
+# (private repository; annotation metadata only, no EEG, features or scores).
+data_summary/*
+!data_summary/recordings_exact.csv
+!data_summary/seizures.csv

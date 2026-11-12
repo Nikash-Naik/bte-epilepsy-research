@@ -1,2 +1,4 @@
 # Frozen split files are hashed in prereg.md; never convert their line endings.
 splits_exact/*.csv -text
+# Hashed input tables (access log row 42); never convert their line endings.
+data_summary/*.csv -text
