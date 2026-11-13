@@ -122,3 +122,12 @@ def test_no_cross_run_refractory_on_true_window_pipeline():
     out = score_runs({"A": RunWindows([0], [1.]), "B": RunWindows([0], [1.])},
                      {}, .5, test_hours=1., usable_test_hours=1.)
     assert out["n_false_alarms"] == 2
+
+
+def test_zero_duration_tolerance_boundary_is_not_overlap():
+    # SzCORE any-overlap requires positive-duration overlap, not just touching.
+    x=score_alarm_events({'A':[I(65.,70.), I(220.,225.)]},
+                         {'A':[S(100.,160.)]}, test_hours=1.,usable_test_hours=1.)
+    # Both alarms only TOUCH the expanded seizure [70,220].
+    assert x['n_detected']==0
+    assert x['n_false_alarms']==2

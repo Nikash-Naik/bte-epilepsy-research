@@ -184,12 +184,12 @@ def score_alarm_events(alarms_by_run: Mapping[str, Sequence[Interval]],
         fully_dropped += sum(s.fully_dropped for s in included)
         for seizure in included:
             # SzCORE D5: many-to-many; a single alarm may detect multiple seizures.
-            if any(a.start <= seizure.offset + POST_TOLERANCE_SECONDS
-                   and a.end >= seizure.onset - PRE_TOLERANCE_SECONDS for a in alarms):
+            if any(a.start < seizure.offset + POST_TOLERANCE_SECONDS
+                   and a.end > seizure.onset - PRE_TOLERANCE_SECONDS for a in alarms):
                 detected += 1
         for alarm in alarms:
-            if any(alarm.start <= s.offset + POST_TOLERANCE_SECONDS
-                   and alarm.end >= s.onset - PRE_TOLERANCE_SECONDS for s in included):
+            if any(alarm.start < s.offset + POST_TOLERANCE_SECONDS
+                   and alarm.end > s.onset - PRE_TOLERANCE_SECONDS for s in included):
                 continue
             # A3d/D11: alarms overlapping the actual tail of a straddling
             # seizure are neutral, not detections or false alarms.
@@ -204,8 +204,8 @@ def score_alarm_events(alarms_by_run: Mapping[str, Sequence[Interval]],
         "n_detected": detected,
         "sensitivity": detected / total if total else float("nan"),
         "sensitivity_seen_only": (
-            sum(any(a.start <= s.offset + POST_TOLERANCE_SECONDS
-                    and a.end >= s.onset - PRE_TOLERANCE_SECONDS
+            sum(any(a.start < s.offset + POST_TOLERANCE_SECONDS
+                    and a.end > s.onset - PRE_TOLERANCE_SECONDS
                     for a in alarms_by_run.get(run, []))
                 for run, seizures in seizures_by_run.items()
                 for s in seizures if not s.straddles_start and not s.fully_dropped) / denom_seen
