@@ -1,0 +1,52 @@
+{
+  "mode": "per-patient",
+  "n_windows": 2199636,
+  "checks": {
+    "G1 fold isolation": {
+      "status": "PASS",
+      "n_violations": 0,
+      "unknown_patients": [],
+      "examples": []
+    },
+    "G2 coverage": {
+      "status": "PASS",
+      "folds_present": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "missing_training_patients": {}
+    },
+    "G3 run bounds": {
+      "status": "PASS",
+      "n_violations": 0,
+      "examples": []
+    },
+    "G4 test-period rule": {
+      "n_test_period_windows": 1243928,
+      "n_patients": 72,
+      "n_test_period_seizure_windows": 116476,
+      "top_patients": {
+        "sub-073": 236504,
+        "sub-087": 79196,
+        "sub-002": 70976,
+        "sub-060": 43572,
+        "sub-072": 37540,
+        "sub-052": 37512,
+        "sub-056": 35920,
+        "sub-055": 32344,
+        "sub-047": 30692,
+        "sub-094": 28876
+      },
+      "status": "PASS (per-patient rule; own test periods excluded by G1)"
+    }
+  },
+  "overall": "PASS",
+  "inputs": {
+    "consumed": "C:\\Users\\sindh\\Documents\\seizeit2_runs\\v1.1\\scores_k3_g12_generic_consumed.csv.gz",
+    "splits": "splits_exact",
+    "recordings": "data_summary\\recordings_exact.csv"
+  }
+}
