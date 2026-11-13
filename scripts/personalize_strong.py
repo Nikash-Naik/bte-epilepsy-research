@@ -24,6 +24,11 @@ Arguments of simulate and run:
   --w-selection FILE simulate only: the team's sealed A4b w per fold
                      (default seizeit2_personalization/validation/w_selection_v1.1.json)
 
+  --only ID ...      simulate and run: process only these patients of the cohort (the patient-by-patient
+                     loop, scripts/stream_all_windows.py); the cohort itself, and so cohort.json, is
+                     unchanged, and simulate then only appends rows: settings are picked by a final
+                     simulate without --only, once every rehearsal patient is done.
+
 Checkpointing: simulate appends each result to a CSV and skips rows already there; run writes one
 scores file per patient and skips patients already done; merge refuses an unfinished configuration.
 """
@@ -92,8 +97,17 @@ class Study:
             self._generic = (exclude, (X, y, PZ.balanced_weights(y)))
         return self._generic[1]
 
+    @staticmethod
+    def todo(cohort: list[str], args) -> list[str]:
+        """The part of the cohort this call processes (--only); the cohort itself stays whole."""
+        only = getattr(args, "only", None)
+        return [p for p in cohort if p in {norm_id(q) for q in only}] if only else cohort
+
     def patient(self, p: str):
-        d = np.load(self.args.emb_all / f"sub-{p}.npz")
+        path = self.args.emb_all / f"sub-{p}.npz"
+        if not path.exists():
+            sys.exit(f"{path} not found: all-window embeddings are needed for every patient still to process.")
+        d = np.load(path)
         runs = self.runs[self.runs.patient == p]
         return d["emb"].astype(np.float32), d["label"].astype(int), PZ.absolute_start(d["run"], d["start_s"], runs), d["run"], d["start_s"]
 
@@ -151,12 +165,20 @@ def simulate(study: Study, args) -> None:
     if args.patients == "all" and (args.k, args.gap) != (PRIMARY_K, PRIMARY_GAP_H):
         sys.exit("The rehearsal on the analysis patients is fixed at k=3, 6 h (amendment A4b).")
     rows_path, picks_path = args.out / "rehearsal_sealed.csv", args.out / "personalization_settings.json"
+    # (fold, patient) pairs whose rehearsal test period lacks one class: no rows, recorded so that
+    # a later call skips them without reloading the patient (holds no gains, not sealed)
+    skip_path = args.out / "rehearsal_skipped.csv"
     args.out.mkdir(parents=True, exist_ok=True)
     done = set()
     if rows_path.exists():
         prev = pd.read_csv(rows_path, dtype={"patient": str})
         done = set(zip(prev.test_fold, prev.patient, prev.lr, prev.epochs, prev.w))
+    skipped = set()
+    if skip_path.exists():
+        prev = pd.read_csv(skip_path, dtype={"patient": str})
+        skipped = set(zip(prev.test_fold, prev.patient))
     cohort = study.cohort(args.k, args.gap, args.k)
+    todo = set(study.todo(cohort, args))
     grid = list(itertools.product(LRS, EPOCHS))
     new = not rows_path.exists()
     with open(rows_path, "a", newline="") as fh:
@@ -164,7 +186,10 @@ def simulate(study: Study, args) -> None:
         if new:
             out.writerow(["test_fold", "patient", "lr", "epochs", "w", "generic_auroc", "auroc", "gain", "seconds"])
         for f in sorted(set(study.fold_of.values())):
+            w = w_of[f]
             for p in sorted((q for q in cohort if study.fold_of[q] != f), key=lambda q: study.fold_of[q]):
+                if p not in todo or (f, p) in skipped or all((f, p, lr, e, w) in done for lr, e in grid):
+                    continue
                 g = study.fold_of[p]
                 a, b = sorted((f, g))
                 probe = P.load(args.generic / "nested" / f"excl{a}_{b}.json")
@@ -173,10 +198,12 @@ def simulate(study: Study, args) -> None:
                 test = PZ.test_windows(abs_s, per)
                 base = auroc(label[test], P.score(probe, X[test]))
                 if base is None:
+                    new_skip = not skip_path.exists()
+                    with open(skip_path, "a", newline="") as sk:
+                        csv.writer(sk).writerows(([["test_fold", "patient"]] if new_skip else []) + [[f, p]])
                     continue
                 generic = study.generic_data({f, g})
                 assert p not in {q for q, h in study.fold_of.items() if h not in {f, g}}, "rehearsal patient in generic data"
-                w = w_of[f]
                 for lr, epochs in grid:
                     if (f, p, lr, epochs, w) in done:
                         continue
@@ -185,6 +212,8 @@ def simulate(study: Study, args) -> None:
                     a_p = auroc(label[test], P.score(tuned, X[test]))
                     out.writerow([f, p, lr, epochs, w, base, a_p, a_p - base, round(time.time() - t0, 1)])
                     fh.flush()
+    if getattr(args, "only", None):
+        return  # rows only; the final simulate without --only picks the settings
     rows = pd.read_csv(rows_path, dtype={"patient": str})
     picks = {}
     for f, r in rows.groupby("test_fold"):
@@ -210,7 +239,7 @@ def run(study: Study, args) -> None:
     (scores_dir / "cohort.json").write_text(json.dumps({
         "k": k, "gap_h": gap, "test_k": test_k, "patients": cohort, "settings": settings, "freeze_tag": args.freeze_tag,
         "commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()}, indent=2))
-    for p in cohort:
+    for p in study.todo(cohort, args):
         dest = scores_dir / f"sub-{p}.parquet"
         if dest.exists():
             continue
@@ -283,6 +312,7 @@ def main() -> None:
     common.add_argument("--gates-cleared", action="store_true", help="team confirmed the amendment A15 gates")
     common.add_argument("--k", type=int, default=PRIMARY_K)
     common.add_argument("--gap", type=int, default=PRIMARY_GAP_H)
+    common.add_argument("--only", nargs="+", metavar="ID", help="process only these patients of the cohort")
     sim = sub.add_parser("simulate", parents=[common])
     sim.add_argument("--w-selection", type=Path, default=W_SELECTION)
     go = sub.add_parser("run", parents=[common])
