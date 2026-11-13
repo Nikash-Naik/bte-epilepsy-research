@@ -115,11 +115,21 @@ class Study:
         return PZ.periods(self.frozen[(p, k, gap)], self.runs[self.runs.patient == p], self.sz[self.sz.patient == p])
 
     def donor_seizures(self, donor: str, k: int):
+        """The donor's first k seizures that have usable windows (prereg.md section 13, 2026-11-09).
+
+        A seizure whose windows were all removed by QC is skipped (in the dataset only sub-122
+        seizure 3, so sub-122 donates seizures 1, 2 and 4 at k=3): the control keeps k seizures.
+        Returns the windows and their seizure number 0..k-1 among the donated seizures.
+        """
         d = np.load(self.args.emb_sub / f"sub-{donor}.npz")
         runs, sz = self.runs[self.runs.patient == donor], self.sz[self.sz.patient == donor]
         abs_s = PZ.absolute_start(d["run"], d["start_s"], runs)
-        ids = PZ.seizure_ids(abs_s, d["label"].astype(int), sz.sort_values("abs_onset_s").iloc[:k])
-        return d["emb"][ids >= 0].astype(np.float32), ids[ids >= 0]
+        ids = PZ.seizure_ids(abs_s, d["label"].astype(int), sz.sort_values("abs_onset_s"))
+        used = [j for j in range(len(sz)) if (ids == j).any()][:k]
+        if len(used) < k:
+            sys.exit(f"donor sub-{donor}: only {len(used)} seizures with usable windows, {k} needed")
+        keep = np.isin(ids, used)
+        return d["emb"][keep].astype(np.float32), np.searchsorted(used, ids[keep])
 
 
 def require_allowed(args) -> None:
