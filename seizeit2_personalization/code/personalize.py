@@ -361,7 +361,7 @@ def run_score(d: Data, args) -> None:
     donors = donors[donors.k == k].set_index(["patient_id", "seed"]).donor_id.to_dict()
     gen = Generic(d, args.strict, args.montage)
     models = {}
-    rows, t_start = [], time.time()
+    rows, pk_rows, t_start = [], [], time.time()
     for i, pid in enumerate(cohort, 1):
         f = d.fold_of[pid]
         if f not in models:
@@ -376,22 +376,35 @@ def run_score(d: Data, args) -> None:
         bg, seiz = patient_data(d, pid, k, per_k, feats)
         t = test_windows(d, pid, per_t, feats)
         tx = matrix(t, d.montage[pid], args.montage)
+        bx = matrix(bg, d.montage[pid], args.montage)
         out = t[["run", "start_s", "label"]].assign(patient_id=pid, generic=gm.predict_proba(tx)[:, 1])
+        # P_k background scores (amendment A7 cut-off data): the same fitted models applied to the
+        # patient's personalization-period background windows (masked and QC windows excluded).
+        pk = (bg[["run", "start_s", "label"]].assign(patient_id=pid, generic=gm.predict_proba(bx)[:, 1])
+              if args.pk_out else None)
+
+        def score(name, model):
+            out[name] = model.predict_proba(tx)[:, 1]
+            if pk is not None:
+                pk[name] = model.predict_proba(bx)[:, 1]
+
         if "personalized" in args.variants:
             px, py, pw = patient_set(bg, seiz, w, d.montage[pid], args.montage)
-            out["personalized"] = personalized_model(gx, gy, gw, px, py, pw).predict_proba(tx)[:, 1]
+            score("personalized", personalized_model(gx, gy, gw, px, py, pw))
         if "background_only" in args.variants:
-            bx = matrix(bg, d.montage[pid], args.montage)
             m = fit(pd.concat([gx, bx], ignore_index=True), np.concatenate([gy, np.zeros(len(bg), int)]),
                     np.concatenate([gw, np.full(len(bg), (w / 2) / len(bg))]))
-            out["background_only"] = m.predict_proba(tx)[:, 1]
+            score("background_only", m)
         if "other_patient" in args.variants:
             for seed in (0, 1):
                 donor = donors[(pid, seed)]
                 assert donor and d.fold_of[donor] != f and d.montage[donor] == d.montage[pid], (pid, seed, donor)
                 px, py, pw = patient_set(bg, donor_seizures(d, donor, k, d.montage[pid]), w, d.montage[pid], args.montage)
-                out[f"other_patient_s{seed}"] = personalized_model(gx, gy, gw, px, py, pw).predict_proba(tx)[:, 1]
+                score(f"other_patient_s{seed}", personalized_model(gx, gy, gw, px, py, pw))
         rows.append(out)
+        if pk is not None:
+            assert (pk.label == 0).all() and pk.run.max() <= int(per_k.pers_last_run), "P_k scores must be P_k background"
+            pk_rows.append(pk)
         print(f"[{i}/{len(cohort)}] {pid}: {len(t):,} test windows ({time.time() - t_start:.0f}s elapsed)", flush=True)
     res = pd.concat(rows, ignore_index=True)
     res.to_csv(args.out, index=False)
@@ -405,6 +418,12 @@ def run_score(d: Data, args) -> None:
             "overlap_rule": OVERLAP_RULE, "prereg_tag": args.prereg_tag, "prereg_tag_commit": tag_commit,
             "lgb_params": LGB_PARAMS, "mask_margin_s": MASK_MARGIN, "scores": str(args.out),
             "generic_consumed": str(cpath)}
+    if args.pk_out:
+        pk_all = pd.concat(pk_rows, ignore_index=True)
+        pk_all.to_parquet(args.pk_out, index=False)
+        meta["pk_scores"] = str(args.pk_out)
+        meta["pk_rows"] = int(len(pk_all))
+        print(f"wrote {args.pk_out} ({len(pk_all):,} P_k background rows)")
     args.out.with_name(stem + "_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
     print(f"wrote {args.out} ({len(res):,} rows), {cpath.name}, meta")
 
@@ -432,6 +451,7 @@ def main() -> None:
     ap.add_argument("--variants", nargs="+", default=["personalized", "background_only", "other_patient"],
                     choices=["personalized", "background_only", "other_patient"])
     ap.add_argument("--w-selection", type=Path, help="score mode: w_selection.json from select_w.py")
+    ap.add_argument("--pk-out", type=Path, help="score mode: also write P_k background scores (A7 cut-off data) to this .parquet")
     ap.add_argument("--overlap-rule", choices=["error", "earliest"], default="earliest",
                     help="windows inside two overlapping seizure annotations (amendment A3c)")
     a = ap.parse_args()
