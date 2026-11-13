@@ -296,3 +296,25 @@ def test_exporter_refuses_a_change_of_channels_between_runs(tmp_path):
         EX.export_patient_all("7", tmp_path / "out2", feat_dir=feat, tmp=tmp_path, downloader=lambda *a: None,
                               loader=loader({1: ["BTEleft SD", "CROSStop SD"], 2: ["CROSStop SD", "BTEleft SD"]}))
     assert not (tmp_path / "out2" / "sub-007.npz").exists()
+
+
+def test_a_cache_from_another_run_or_configuration_is_never_reused(world, tmp_path):
+    """A stale embedding in --tmp (no fingerprint, or another run's) is deleted and remade, not used."""
+    tmp = tmp_path / "tmp"
+    (tmp / "emb_all").mkdir(parents=True)
+    p = sorted(world.reference[2].query("config == 'k3_g6_t3'").patient_id.unique())[0][4:]
+    good = np.load(world.root / "reference_emb" / f"sub-{p}.npz")
+    stale = tmp / "emb_all" / f"sub-{p}.npz"
+    save(stale, good["run"], good["start_s"], good["label"], emb=-good["emb"])  # wrong embedding, no fingerprint
+    out = tmp_path / "out"
+    world.calls.clear()
+    SW.main(world.common + ["--out", str(out), "--tmp", str(tmp)], exporter=exporter_for(world), embedder=embedder)
+    assert p in world.calls, "the stale embedding was used instead of being remade"
+    assert_same(results(out), world.reference)
+    fp = json.loads((tmp / "cache_fingerprint.json").read_text())
+    assert fp["out"] == str(out.resolve()) and json.loads((out / "cache_fingerprint.json").read_text()) == fp
+
+    # the same --tmp used for another output folder: the cache is dropped, not shared
+    save(stale, good["run"], good["start_s"], good["label"], emb=-good["emb"])
+    SW.guard_cache(tmp, fp | {"out": "/elsewhere"})
+    assert not stale.exists()

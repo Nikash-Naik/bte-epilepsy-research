@@ -27,10 +27,17 @@ Usage (Colab, GPU runtime; !pip install -q awscli first):
              configs re-exports those patients.
   --sim-k    rehearsal k: 3 with --patients all (fixed by A4b), 1 for the pilot (runbook step 5).
 Resumable: rerun the same command after a disconnect; finished rows, patients and files are skipped.
+Cache safety: --tmp holds a fingerprint of what made its files (CBraMod weights SHA-256, braindecode,
+torch and mne versions, input scale, export settings, code commit, --out, --features). A cached
+embedding is reused only if the fingerprint is identical; otherwise every cached file is deleted and
+remade. So a cache left by another run (e.g. the Group B practice) or another code version is never used.
 Ends by merging (personalize_strong.py merge): scores_<config>.parquet and scores_variants.parquet.
 """
 import argparse
+import hashlib
+import importlib.metadata as md
 import json
+import subprocess
 import os
 import shutil
 import sys
@@ -92,19 +99,65 @@ def parse(argv=None):
     return args
 
 
+def version(pkg: str):
+    try:
+        return md.version(pkg)
+    except md.PackageNotFoundError:
+        return None
+
+
 def default_embedder(batch: int, log: Path):
-    """Loads frozen CBraMod on first use; returns embed(raw_path, dest_path)."""
+    """Frozen CBraMod; returns embed(raw_path, dest_path) with .fingerprint() (loads the model once)."""
     state = {}
 
-    def embed(raw: Path, dest: Path) -> None:
+    def load() -> None:
         if not state:
             import torch
-            from embed_windows import embed_file, load_cbramod
+            from embed_windows import HUB_ID, SCALE, embed_file, load_cbramod
             device = "cuda" if torch.cuda.is_available() else "cpu"
-            state.update(device=device, model=load_cbramod(device), fn=embed_file,
-                         gpu=torch.cuda.get_device_name(0) if device == "cuda" else "cpu")
+            model = load_cbramod(device)
+            h = hashlib.sha256()
+            for name, t in sorted(model.state_dict().items()):
+                h.update(name.encode())
+                h.update(t.detach().cpu().contiguous().numpy().tobytes())
+            state.update(device=device, model=model, fn=embed_file,
+                         gpu=torch.cuda.get_device_name(0) if device == "cuda" else "cpu",
+                         fingerprint={"hub_id": HUB_ID, "weights_sha256": h.hexdigest(), "input_scale": SCALE,
+                                      "braindecode": version("braindecode"), "torch": version("torch")})
+
+    def embed(raw: Path, dest: Path) -> None:
+        load()
         state["fn"](state["model"], raw, dest, state["device"], state["gpu"], batch, log)
+
+    def fingerprint() -> dict:
+        load()
+        return state["fingerprint"]
+    embed.fingerprint = fingerprint
     return embed
+
+
+def cache_fingerprint(args, embedder) -> dict:
+    """Everything that decides the content of a cached per-patient file, plus the run it belongs to."""
+    commit = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    emb = embedder.fingerprint() if hasattr(embedder, "fingerprint") else {"embedder": getattr(embedder, "__qualname__", "custom")}
+    return {"embedder": emb, "code_commit": commit, "mne": version("mne"), "out": str(args.out.resolve()),
+            "features": str(args.features),
+            "export": {"fs": EX.FS_NEW, "window_samples": EX.WIN, "preprocessing": "0.5-40 Hz band-pass, 50 Hz notch, resample"}}
+
+
+def guard_cache(tmp: Path, fingerprint: dict) -> None:
+    """Reuse cached files only if they were made under exactly this fingerprint; otherwise delete them."""
+    manifest = tmp / "cache_fingerprint.json"
+    cached = [f for d in ("emb_all", "raw_all") for f in (tmp / d).glob("*.npz")]
+    old = json.loads(manifest.read_text()) if manifest.exists() else None
+    if cached and old != fingerprint:
+        why = "no fingerprint" if old is None else "different " + ", ".join(k for k in fingerprint if old.get(k) != fingerprint[k])
+        print(f"{tmp}: discarding {len(cached)} cached files ({why}); they will be remade", flush=True)
+        for f in cached:
+            f.unlink()
+    part = manifest.with_suffix(".tmp")
+    part.write_text(json.dumps(fingerprint, indent=2))
+    os.replace(part, manifest)
 
 
 def main(argv=None, exporter=None, embedder=None) -> None:
@@ -119,6 +172,10 @@ def main(argv=None, exporter=None, embedder=None) -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     exporter = exporter or (lambda p, out: EX.export_patient_all(p, out, feat_dir=str(args.features), tmp=str(args.tmp / "edf")))
     embedder = embedder or default_embedder(args.batch, args.out / "emb_all_gpu_log.csv")
+    (raw_dir).mkdir(parents=True, exist_ok=True)
+    fingerprint = cache_fingerprint(args, embedder)
+    guard_cache(args.tmp, fingerprint)
+    (args.out / "cache_fingerprint.json").write_text(json.dumps(fingerprint, indent=2))  # provenance of the scores
 
     def ns(**kw):  # arguments of personalize_strong.py simulate/run
         base = dict(emb_sub=args.emb_sub, emb_all=emb_all, splits=args.splits, generic=args.generic, out=args.out,
