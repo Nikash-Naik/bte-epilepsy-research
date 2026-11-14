@@ -31,6 +31,13 @@ Cache safety: --tmp holds a fingerprint of what made its files (CBraMod weights 
 torch and mne versions, input scale, export settings, code commit, --out, --features). A cached
 embedding is reused only if the fingerprint is identical; otherwise every cached file is deleted and
 remade. So a cache left by another run (e.g. the Group B practice) or another code version is never used.
+Output safety (fails closed): --out/run_fingerprint.json records, on first use, the cache fingerprint
+plus everything else that decides the results: SHA-256 of the splits, generic probes, w selection,
+annotation tables and subsample embeddings, and --patients/--gap/--sim-k/--freeze-tag. A rerun with
+any difference stops before reading or writing --out, so old rehearsal settings or scores are never
+kept under new code or inputs; a new kind of run needs a new --out. A folder with results but no
+fingerprint is refused too. Each configuration's cohort.json must also match on resume, and merge
+refuses configurations scored under different settings or code.
 Ends by merging (personalize_strong.py merge): scores_<config>.parquet and scores_variants.parquet.
 """
 import argparse
@@ -138,10 +145,9 @@ def default_embedder(batch: int, log: Path):
 
 def cache_fingerprint(args, embedder) -> dict:
     """Everything that decides the content of a cached per-patient file, plus the run it belongs to."""
-    commit = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     emb = embedder.fingerprint() if hasattr(embedder, "fingerprint") else {"embedder": getattr(embedder, "__qualname__", "custom")}
-    return {"embedder": emb, "code_commit": commit, "mne": version("mne"), "out": str(args.out.resolve()),
-            "features": str(args.features),
+    return {"embedder": emb, "code_commit": PS.code_commit(), "mne": version("mne"), "out": str(args.out.resolve()),
+            "features": str(args.features), "batch": args.batch,
             "export": {"fs": EX.FS_NEW, "window_samples": EX.WIN, "preprocessing": "0.5-40 Hz band-pass, 50 Hz notch, resample"}}
 
 
@@ -160,6 +166,60 @@ def guard_cache(tmp: Path, fingerprint: dict) -> None:
     os.replace(part, manifest)
 
 
+def _sha(*blobs: bytes) -> str:
+    h = hashlib.sha256()
+    for b in blobs:
+        h.update(hashlib.sha256(b).digest())
+    return h.hexdigest()
+
+
+def run_fingerprint(args, cache_fp: dict, study) -> dict:
+    """Everything that decides the results in --out. A folder is only ever resumed under exactly this.
+
+    configs, --keep-free-gb and --tmp are left out: they do not change any result (each configuration
+    has its own folder and cohort.json, so more configurations may be added to a finished run).
+    """
+    probes = sorted(args.generic.glob("fold*.json")) + sorted((args.generic / "nested").glob("excl*.json"))
+    tables = (study.runs[["patient", "run", "duration_s"]].to_csv(index=False).encode(),
+              study.sz[["patient", "run", "onset", "duration", "eventType"]].to_csv(index=False).encode())
+    sub = [np.ascontiguousarray(a).tobytes() for p in sorted(study.sub) for a in study.sub[p]]
+    raw = [f"{f.name}:{f.stat().st_size}".encode() for f in sorted(args.raw_sub.glob("sub-*.npz"))] if args.raw_sub else []
+    return {"cache": cache_fp,
+            "settings": {"patients": args.patients, "gap": args.gap, "sim_k": args.sim_k, "freeze_tag": args.freeze_tag},
+            "inputs": {"splits": {n: _sha((args.splits / n).read_bytes()) for n in ("folds.csv", "periods_k.csv", "donors.csv")},
+                       "generic_probes": _sha(*(f"{f.relative_to(args.generic)}".encode() + f.read_bytes() for f in probes)),
+                       "w_selection": _sha(args.w_selection.read_bytes()),
+                       "annotations": _sha(*tables), "emb_sub": _sha(*sub),
+                       "raw_sub_names_sizes": _sha(*raw) if raw else None}}
+
+
+RESULT_FILES = ("personalization_settings.json", "rehearsal_sealed.csv", "rehearsal_skipped.csv", "stream_state.json")
+
+
+def _changed(old, new, at="") -> list[str]:
+    if isinstance(old, dict) and isinstance(new, dict):
+        return [c for k in sorted(set(old) | set(new)) for c in _changed(old.get(k), new.get(k), f"{at}{k}.")]
+    return [] if old == new else [at.rstrip(".")]
+
+
+def guard_out(out: Path, fingerprint: dict) -> None:
+    """Fail closed: resume --out only under the fingerprint it was started with, never refresh it."""
+    path = out / "run_fingerprint.json"
+    if path.exists():
+        changed = _changed(json.loads(path.read_text()), fingerprint)
+        if changed:
+            sys.exit(f"{out} holds results made under a different {', '.join(changed)}. A resume must use exactly the "
+                     "same code and inputs, or old settings and scores would be kept: use a new --out (and --tmp) folder.")
+        return
+    found = [n for n in RESULT_FILES if (out / n).exists()] + [str(f.relative_to(out)) for f in (out / "scores").glob("*/*.parquet")]
+    if found:
+        sys.exit(f"{out} already holds results ({', '.join(found[:4])}) but no run fingerprint, so what made them is "
+                 "unknown: use a new --out folder.")
+    part = path.with_suffix(".tmp")
+    part.write_text(json.dumps(fingerprint, indent=2))
+    os.replace(part, path)
+
+
 def main(argv=None, exporter=None, embedder=None) -> None:
     args = parse(argv)
     if args.patients == "all" and args.raw_sub is None:
@@ -175,7 +235,6 @@ def main(argv=None, exporter=None, embedder=None) -> None:
     (raw_dir).mkdir(parents=True, exist_ok=True)
     fingerprint = cache_fingerprint(args, embedder)
     guard_cache(args.tmp, fingerprint)
-    (args.out / "cache_fingerprint.json").write_text(json.dumps(fingerprint, indent=2))  # provenance of the scores
 
     def ns(**kw):  # arguments of personalize_strong.py simulate/run
         base = dict(emb_sub=args.emb_sub, emb_all=emb_all, splits=args.splits, generic=args.generic, out=args.out,
@@ -185,6 +244,7 @@ def main(argv=None, exporter=None, embedder=None) -> None:
 
     PS.require_allowed(ns())
     study = PS.Study(ns())
+    guard_out(args.out, run_fingerprint(args, fingerprint, study))  # before anything in --out is read or written
     state_path = args.out / "stream_state.json"
     state = json.loads(state_path.read_text()) if state_path.exists() else {"rehearsed": []}
 

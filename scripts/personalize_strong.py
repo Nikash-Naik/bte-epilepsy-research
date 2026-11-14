@@ -175,6 +175,14 @@ def personalized_probe(probe, generic, X, label, abs_s, per, setting):
     return tune_variant(probe, generic, X_p, y_p, w_p, lr, epochs)
 
 
+def code_commit() -> str:
+    """HEAD, marked -dirty when tracked files differ from it (results then do not follow from the commit)."""
+    git = ["git", "-C", str(REPO)]
+    head = subprocess.run(git + ["rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(git + ["status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True).stdout.strip()
+    return head + ("-dirty" if dirty else "")
+
+
 def auroc(y, s):
     return float(roc_auc_score(y, s)) if 0 < y.sum() < len(y) else None
 
@@ -261,9 +269,14 @@ def run(study: Study, args) -> None:
     scores_dir.mkdir(parents=True, exist_ok=True)
     probes_dir.mkdir(parents=True, exist_ok=True)
     cohort = study.cohort(k, gap, test_k)
-    (scores_dir / "cohort.json").write_text(json.dumps({
-        "k": k, "gap_h": gap, "test_k": test_k, "patients": cohort, "settings": settings, "freeze_tag": args.freeze_tag,
-        "commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()}, indent=2))
+    meta = {"k": k, "gap_h": gap, "test_k": test_k, "patients": cohort, "settings": settings, "freeze_tag": args.freeze_tag,
+            "commit": code_commit()}
+    meta_path = scores_dir / "cohort.json"
+    if meta_path.exists() and (old := json.loads(meta_path.read_text())) != meta:
+        changed = ", ".join(key for key in meta if old.get(key) != meta[key])
+        sys.exit(f"{scores_dir}: started under a different {changed}; its score files would mix two setups. "
+                 "Use a new --out folder.")
+    meta_path.write_text(json.dumps(meta, indent=2))
     for p in study.todo(cohort, args):
         dest = scores_dir / f"sub-{p}.parquet"
         if dest.exists():
@@ -308,6 +321,10 @@ def run(study: Study, args) -> None:
 def merge(args) -> None:
     writer = None
     configs = sorted(d for d in (args.out / "scores").iterdir() if d.is_dir())
+    setups = {d.name: {key: json.loads((d / "cohort.json").read_text()).get(key) for key in ("settings", "freeze_tag", "commit")}
+              for d in configs}
+    if len({json.dumps(s, sort_keys=True) for s in setups.values()}) > 1:
+        sys.exit(f"{args.out}: configurations were scored under different settings, freeze tag or code: {setups}")
     for d in configs:
         patients = json.loads((d / "cohort.json").read_text())["patients"]
         missing = [p for p in patients if not (d / f"sub-{p}.parquet").exists()]
