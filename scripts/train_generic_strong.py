@@ -48,10 +48,10 @@ def groups(runs, sz) -> tuple[set, dict]:
     return set(runs.patient) - ever, starts
 
 
-def load_patient(emb_dir: Path, p: str, runs: pd.DataFrame, cut_s: float | None):
+def load_patient(emb_dir: Path, p: str, runs: pd.DataFrame, cut_s: float | None, dtype=np.float32):
     """Returns (X, y, run, start_s); run/start_s identify each kept window for the leak check."""
     d = np.load(emb_dir / f"sub-{p}.npz")
-    X, y = d["emb"].astype(np.float32), d["label"].astype(int)
+    X, y = d["emb"].astype(dtype), d["label"].astype(int)
     run, start = d["run"].astype(int), d["start_s"].astype(float)
     if cut_s is not None:
         run_start = runs[runs.patient == p].set_index("run")["start_s"]

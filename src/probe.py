@@ -20,10 +20,19 @@ def fit_generic(X: np.ndarray, y: np.ndarray) -> dict:
             "n_iter": int(clf.n_iter_[0]), "converged": bool(clf.n_iter_[0] < 2000)}
 
 
-def score(probe: dict, X: np.ndarray) -> np.ndarray:
-    """Seizure probability per window."""
-    z = (X - np.asarray(probe["mean"])) / np.asarray(probe["scale"])
-    return 1 / (1 + np.exp(-(z @ np.asarray(probe["coef"]) + probe["intercept"])))
+def score(probe: dict, X: np.ndarray, chunk: int = 65536) -> np.ndarray:
+    """Seizure probability per window.
+
+    Computed in float64, a block of rows at a time: float64 copies of a whole patient's windows
+    (2 GB and more) do not fit in a Colab runtime's RAM. Blocks change a score only by float64
+    rounding (~1e-15, as the BLAS already does with a row's neighbours); float32 scores are unchanged.
+    """
+    mean, scale, coef = (np.asarray(probe[key], dtype=np.float64) for key in ("mean", "scale", "coef"))
+    out = np.empty(len(X))
+    for i in range(0, len(X), chunk):
+        z = (X[i:i + chunk] - mean) / scale
+        out[i:i + chunk] = 1 / (1 + np.exp(-(z @ coef + probe["intercept"])))
+    return out
 
 
 def save(probe: dict, path: Path) -> None:

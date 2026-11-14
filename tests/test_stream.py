@@ -312,9 +312,50 @@ def test_a_cache_from_another_run_or_configuration_is_never_reused(world, tmp_pa
     assert p in world.calls, "the stale embedding was used instead of being remade"
     assert_same(results(out), world.reference)
     fp = json.loads((tmp / "cache_fingerprint.json").read_text())
-    assert fp["out"] == str(out.resolve()) and json.loads((out / "cache_fingerprint.json").read_text()) == fp
+    assert fp["out"] == str(out.resolve()) and json.loads((out / "run_fingerprint.json").read_text())["cache"] == fp
 
     # the same --tmp used for another output folder: the cache is dropped, not shared
     save(stale, good["run"], good["start_s"], good["label"], emb=-good["emb"])
     SW.guard_cache(tmp, fp | {"out": "/elsewhere"})
     assert not stale.exists()
+
+
+def test_a_resume_under_other_code_or_inputs_fails_closed(world, tmp_path, monkeypatch):
+    """Reviewer (PR #8): a resume must never keep old settings or scores under new code or inputs."""
+    out, tmp = tmp_path / "out", tmp_path / "tmp"
+    argv = world.common + ["--out", str(out), "--tmp", str(tmp)]
+    world.calls.clear()
+    with pytest.raises(RuntimeError, match="simulated disconnect"):
+        SW.main(argv, exporter=exporter_for(world, fail_at=3), embedder=embedder)
+    snapshot = {f: f.read_bytes() for f in out.rglob("*") if f.is_file()}
+    assert (out / "rehearsal_sealed.csv") in snapshot
+
+    w_sel = tmp_path / "w_sel_changed.json"
+    w_sel.write_text(json.dumps(json.loads((world.root / "w_sel.json").read_text()) | {"note": "changed"}))
+    changed = [w_sel if a == str(world.root / "w_sel.json") else a for a in argv]
+    with pytest.raises(SystemExit, match="inputs.w_selection"):
+        SW.main([str(a) for a in changed], exporter=exporter_for(world), embedder=embedder)
+    monkeypatch.setattr(PS, "code_commit", lambda: "another-commit")
+    with pytest.raises(SystemExit, match="cache.code_commit"):
+        SW.main(argv, exporter=exporter_for(world), embedder=embedder)
+    monkeypatch.undo()
+    assert {f: f.read_bytes() for f in out.rglob("*") if f.is_file()} == snapshot, "a refused resume changed --out"
+
+    SW.main(argv, exporter=exporter_for(world), embedder=embedder)  # same code and inputs: resumes
+    assert_same(results(out), world.reference)
+
+
+def test_results_without_a_fingerprint_are_refused(world, tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "stream_state.json").write_text(json.dumps({"rehearsed": []}))
+    with pytest.raises(SystemExit, match="no run fingerprint"):
+        SW.main(world.common + ["--out", str(out), "--tmp", str(tmp_path / "tmp")], exporter=exporter_for(world), embedder=embedder)
+
+
+def test_merge_refuses_configurations_scored_under_different_code(tmp_path):
+    for name, commit in (("k1_g6_t1", "aaa"), ("k3_g6_t3", "bbb")):
+        (tmp_path / "scores" / name).mkdir(parents=True)
+        (tmp_path / "scores" / name / "cohort.json").write_text(json.dumps({"patients": [], "settings": {}, "freeze_tag": None, "commit": commit}))
+    with pytest.raises(SystemExit, match="different settings, freeze tag or code"):
+        PS.merge(SimpleNamespace(out=tmp_path))
