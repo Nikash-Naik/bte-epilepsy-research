@@ -78,8 +78,10 @@ class Study:
         self.donors = {(norm_id(r.patient_id), int(r.k), int(r.seed)): norm_id(r.donor_id)
                        for r in don[don["donor_id"] != ""].itertuples()}
         self.primary = self.eligible(PRIMARY_K, PRIMARY_GAP_H)
-        self.sub = {p: load_patient(args.emb_sub, p, self.runs, None) for p in self.fold_of}  # A8: per-patient rule
+        # A8: per-patient rule. Kept as stored (float16, exact); cast to float32 when the generic set is built.
+        self.sub = {p: load_patient(args.emb_sub, p, self.runs, None, dtype=np.float16) for p in self.fold_of}
         self._generic = (None, None)
+        self._patient = (None, None)
 
     def eligible(self, k: int, gap: int) -> set[str]:
         return {p for p, kk, g in self.frozen if kk == k and g == gap}
@@ -91,8 +93,9 @@ class Study:
     def generic_data(self, exclude: set[int]):
         """Generic training set without the excluded folds; the latest one stays in memory."""
         if self._generic[0] != exclude:
+            self._generic = (None, None)  # free the previous set before building the next
             patients = sorted(p for p, f in self.fold_of.items() if f not in exclude)
-            X = np.concatenate([self.sub[p][0] for p in patients])
+            X = np.concatenate([self.sub[p][0] for p in patients], dtype=np.float32)
             y = np.concatenate([self.sub[p][1] for p in patients])
             self._generic = (exclude, (X, y, PZ.balanced_weights(y)))
         return self._generic[1]
@@ -104,12 +107,23 @@ class Study:
         return [p for p in cohort if p in {norm_id(q) for q in only}] if only else cohort
 
     def patient(self, p: str):
-        path = self.args.emb_all / f"sub-{p}.npz"
-        if not path.exists():
-            sys.exit(f"{path} not found: all-window embeddings are needed for every patient still to process.")
-        d = np.load(path)
-        runs = self.runs[self.runs.patient == p]
-        return d["emb"].astype(np.float32), d["label"].astype(int), PZ.absolute_start(d["run"], d["start_s"], runs), d["run"], d["start_s"]
+        """One patient's all-window embeddings, as stored (float16: exact, half the RAM of float32).
+
+        The latest patient stays in memory (simulate needs it once per fold); release_patient() frees it.
+        """
+        if self._patient[0] != p:
+            self._patient = (None, None)  # free the previous patient before loading the next
+            path = self.args.emb_all / f"sub-{p}.npz"
+            if not path.exists():
+                sys.exit(f"{path} not found: all-window embeddings are needed for every patient still to process.")
+            d = np.load(path)
+            runs = self.runs[self.runs.patient == p]
+            self._patient = (p, (d["emb"], d["label"].astype(int), PZ.absolute_start(d["run"], d["start_s"], runs),
+                                 d["run"], d["start_s"]))
+        return self._patient[1]
+
+    def release_patient(self) -> None:
+        self._patient = (None, None)
 
     def periods(self, p: str, k: int, gap: int):
         return PZ.periods(self.frozen[(p, k, gap)], self.runs[self.runs.patient == p], self.sz[self.sz.patient == p])
@@ -155,7 +169,7 @@ def personalized_probe(probe, generic, X, label, abs_s, per, setting):
     lr, epochs, w = setting
     bg, seiz, ids = PZ.select_windows(abs_s, label, per)
     bg_w, sz_w = PZ.patient_weights(int(bg.sum()), ids[seiz], w, generic[2].sum())
-    X_p = np.concatenate([X[bg], X[seiz]])
+    X_p = X[np.r_[np.flatnonzero(bg), np.flatnonzero(seiz)]]  # background then seizure windows, one copy
     y_p = np.r_[np.zeros(bg.sum()), np.ones(seiz.sum())]
     w_p = np.r_[np.full(bg.sum(), bg_w), sz_w]
     return tune_variant(probe, generic, X_p, y_p, w_p, lr, epochs)
@@ -206,7 +220,8 @@ def simulate(study: Study, args) -> None:
                 per = study.periods(p, args.k, args.gap)
                 X, label, abs_s, *_ = study.patient(p)
                 test = PZ.test_windows(abs_s, per)
-                base = auroc(label[test], P.score(probe, X[test]))
+                X_test = X[test]  # one copy, scored by every setting
+                base = auroc(label[test], P.score(probe, X_test))
                 if base is None:
                     new_skip = not skip_path.exists()
                     with open(skip_path, "a", newline="") as sk:
@@ -219,7 +234,7 @@ def simulate(study: Study, args) -> None:
                         continue
                     t0 = time.time()
                     tuned = personalized_probe(probe, generic, X, label, abs_s, per, (lr, epochs, w))
-                    a_p = auroc(label[test], P.score(tuned, X[test]))
+                    a_p = auroc(label[test], P.score(tuned, X_test))
                     out.writerow([f, p, lr, epochs, w, base, a_p, a_p - base, round(time.time() - t0, 1)])
                     fh.flush()
     if getattr(args, "only", None):
@@ -278,9 +293,9 @@ def run(study: Study, args) -> None:
             w_p = np.r_[np.full(bg.sum(), bg_w), PZ.donor_weights(id_d, s["w"], generic[2].sum())]
             fits[f"other_patient_s{seed}"] = tune_variant(probe, generic, X_p, y_p, w_p, s["lr"], s["epochs"])
         scores = pd.DataFrame({"patient_id": f"sub-{p}", "run": run_no[keep], "start_s": start_s[keep], "label": label[keep],
-                               "generic": P.score(probe, X[keep]).astype(np.float32)})
+                               "generic": P.score(probe, X_keep := X[keep]).astype(np.float32)})
         for variant, fit in fits.items():
-            scores[variant] = P.score(fit, X[keep]).astype(np.float32)
+            scores[variant] = P.score(fit, X_keep).astype(np.float32)
         # the fitted probes let event metrics compute cut-offs on P_k later without refitting
         P.save({"setting": s, "donors": donors, "fits": {v: {"coef": fit["coef"], "intercept": fit["intercept"]} for v, fit in fits.items()}},
                probes_dir / f"sub-{p}.json")

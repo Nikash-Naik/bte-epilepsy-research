@@ -222,6 +222,7 @@ def main(argv=None, exporter=None, embedder=None) -> None:
                 continue
             ensure(p)
             PS.simulate(study, ns(k=args.sim_k, only=[p]))
+            study.release_patient()
             state["rehearsed"].append(p)
             save_state()
             free_gb = shutil.disk_usage(args.tmp).free / 1e9
@@ -241,6 +242,7 @@ def main(argv=None, exporter=None, embedder=None) -> None:
             ensure(p)
             for name, k, t in todo:
                 PS.run(study, ns(k=k, test_k=t, only=[p]))
+            study.release_patient()
         drop(p)
         print(f"[run {i}/{len(patients)}] sub-{p} done ({', '.join(n for n, *_ in todo) or 'already finished'})", flush=True)
     PS.merge(SimpleNamespace(out=args.out))

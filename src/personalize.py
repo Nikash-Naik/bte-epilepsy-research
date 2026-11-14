@@ -116,7 +116,8 @@ def fine_tune(probe: dict, X_g: np.ndarray, y_g: np.ndarray, w_g: np.ndarray,
     device = "cuda" if torch.cuda.is_available() else "cpu"
     mean = torch.tensor(probe["mean"], dtype=torch.float32, device=device)
     scale = torch.tensor(probe["scale"], dtype=torch.float32, device=device)
-    X = torch.from_numpy(np.concatenate([X_g, X_p]).astype(np.float32)).to(device)
+    # each part goes to the device on its own, so the CPU never holds a second, combined copy
+    X = torch.cat([torch.from_numpy(np.ascontiguousarray(a, dtype=np.float32)).to(device) for a in (X_g, X_p) if len(a)])
     y = torch.from_numpy(np.r_[y_g, y_p].astype(np.float32)).to(device)
     sw = torch.from_numpy(np.r_[w_g, w_p].astype(np.float32)).to(device)
     coef = torch.tensor(probe["coef"], dtype=torch.float32, device=device, requires_grad=True)
