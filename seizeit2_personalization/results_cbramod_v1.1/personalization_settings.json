@@ -1,0 +1,49 @@
+{
+  "k": 3,
+  "gap_h": 6,
+  "grid": {
+    "lr": [
+      0.0001,
+      0.001,
+      0.01
+    ],
+    "epochs": [
+      1,
+      5
+    ]
+  },
+  "w_selection_sha256": "a395bdf955bbf3f6b879a2cd2216d7308c884192b1fd50afbbaa8db6a1598f91",
+  "folds": {
+    "0": {
+      "lr": 0.0001,
+      "epochs": 1,
+      "w": 1.0,
+      "n_rehearsal_patients": 34
+    },
+    "1": {
+      "lr": 0.0001,
+      "epochs": 5,
+      "w": 1.0,
+      "n_rehearsal_patients": 34
+    },
+    "2": {
+      "lr": 0.0001,
+      "epochs": 5,
+      "w": 1.0,
+      "n_rehearsal_patients": 34
+    },
+    "3": {
+      "lr": 0.0001,
+      "epochs": 5,
+      "w": 1.0,
+      "n_rehearsal_patients": 35
+    },
+    "4": {
+      "lr": 0.001,
+      "epochs": 5,
+      "w": 1.0,
+      "n_rehearsal_patients": 35
+    }
+  },
+  "rehearsal_sha256": "0970bfa3dbaf7fec921231f9b66e9b601d7ad7bce432070a41b29b781991407e"
+}
