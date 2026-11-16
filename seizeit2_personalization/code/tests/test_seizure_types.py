@@ -73,6 +73,18 @@ def test_per_type_gain_uses_that_types_seizures_against_all_background():
     assert s["bootstrap_ci95_mean"] == pytest.approx(S.bootstrap_ci(gains.to_numpy()))
 
 
+def test_a_patient_without_a_type_is_left_out_of_that_type_only():
+    df, sz = synthetic()
+    aware = (sz.patient_id == "sub-000") & (sz.eventType == CODES[1])
+    on, du = sz.loc[aware, ["onset_s", "duration_s"]].iloc[0]
+    df.loc[(df.patient_id == "sub-000") & (df.start_s >= on) & (df.start_s + 2 <= on + du), "label"] = 0
+    sz = sz[~aware]
+    res, pp = T.run(df, sz, "generic", ["personalized"], {}, "group")
+    assert res["focal aware"]["n_patients"] == 5
+    assert res["focal impaired awareness"]["n_patients"] == 6
+    assert "sub-000" not in pp[pp.seizure_type == "focal aware"].index
+
+
 def test_types_with_too_few_patients_are_counted_but_not_summarized():
     df, sz = synthetic(n_patients=4)
     res, _ = T.run(df, sz, "generic", ["personalized"], {}, "group", min_patients=5)

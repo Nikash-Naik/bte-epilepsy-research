@@ -80,9 +80,9 @@ def run(df: pd.DataFrame, sz: pd.DataFrame, reference: str, variants: list[str],
     types = assign_types(df, sz, level)
     out, tables = {}, []
     for t in sorted(types.dropna().unique()):
-        sub = df[(df.label == 0) | (types == t)]
+        has_t = df.patient_id.isin(df.loc[types == t, "patient_id"].unique())
+        sub = df[has_t & ((df.label == 0) | (types == t))]  # only patients with this type
         pp = S.per_patient(sub, reference, variants, averages)
-        pp = pp[pp.n_seizure_windows > 0]
         res = {"n_patients": int(len(pp)), "n_seizure_windows": int(pp.n_seizure_windows.sum())}
         if len(pp) >= min_patients:
             for m in S.METRICS:
