@@ -1,0 +1,16 @@
+variant,target_fa_per_24h,sensitivity_pct,sens_ci_lo,sens_ci_hi,realized_fa_per_24h,fa_ci_lo,fa_ci_hi
+Generic,1,18.721,9.557,29.115,1.737,0.72,3.252
+Generic,2,27.671,17.719,38.523,2.926,1.574,4.788
+Generic,5,34.063,23.474,45.079,7.422,4.652,10.594
+Personalized,1,49.056,37.738,60.051,7.066,3.933,11.111
+Personalized,2,57.177,45.62,68.3,11.308,7.133,16.617
+Personalized,5,74.085,65.011,82.449,21.845,17.01,27.504
+Threshold-only (control),1,28.164,18.068,39.315,3.449,1.865,5.517
+Threshold-only (control),2,34.514,23.748,45.948,4.668,3.042,6.72
+Threshold-only (control),5,46.635,35.367,58.223,8.898,6.8,11.311
+Background-only (control),1,47.203,36.407,58.198,12.789,7.99,18.357
+Background-only (control),2,51.451,40.436,62.497,16.426,11.444,22.071
+Background-only (control),5,61.111,49.711,71.674,26.526,20.92,32.675
+"Other-patient, mean of 2 seeds (control)",1,45.183,34.029,56.616,13.069,8.06,19.031
+"Other-patient, mean of 2 seeds (control)",2,52.611,41.473,63.666,16.656,11.636,22.399
+"Other-patient, mean of 2 seeds (control)",5,63.203,51.944,74.036,26.738,20.943,33.19
