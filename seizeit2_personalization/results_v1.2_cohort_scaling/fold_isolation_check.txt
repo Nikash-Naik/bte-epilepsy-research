@@ -1,0 +1,2 @@
+75 (size, draw, fold) training subsets checked; patients from the held-out fold: 0
+PASS
