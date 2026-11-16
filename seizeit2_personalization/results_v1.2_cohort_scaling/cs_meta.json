@@ -1,0 +1,37 @@
+{
+  "amendment": "v1.2-CS cohort-size scaling (exploratory)",
+  "prereg_tag": "prereg-v1.2-cs",
+  "prereg_tag_commit": "718b84917c5d8f60013dcafc17afa2ee4e3aeda8",
+  "sizes": [
+    10,
+    25,
+    50
+  ],
+  "draws": 5,
+  "seed_base": 20261116,
+  "k": 3,
+  "gap_h": 6,
+  "w": 1.0,
+  "montage": true,
+  "strict": false,
+  "other_patient": false,
+  "overlap_rule": "earliest",
+  "lgb_params": {
+    "n_estimators": 350,
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "min_child_samples": 100,
+    "colsample_bytree": 0.9,
+    "random_state": 0,
+    "n_jobs": 4,
+    "verbosity": -1
+  },
+  "pool_sizes": {
+    "4": 100,
+    "1": 100,
+    "3": 100,
+    "2": 100,
+    "0": 100
+  },
+  "n_patients": 43
+}
