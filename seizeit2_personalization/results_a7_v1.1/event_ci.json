@@ -1,9 +1,11 @@
 {
   "label": "estimate only: event metrics",
-  "date": "2026-11-16",
-  "code_commit": "71ade7826cbda0715645c181ef645ac275401c6e",
-  "events_file": "/private/tmp/claude-501/-Users-nikashnaik--claude-spares-spare-lLXxXf/136e70c5-4491-4b7d-a43a-aa10bb37ccbe/scratchpad/off/events.csv",
+  "date": "2026-11-17",
+  "code_commit": "17bd5156ae08b2d082bd1989b3b1cd18e03cbc47",
+  "events_file": "seizeit2_personalization/results_a7_v1.1/events.csv",
+  "events_repo_path": "seizeit2_personalization/results_a7_v1.1/events.csv",
   "events_sha256": "ee80a0361a43fa175fd99900e0d0c2c7536d5ce0efa39aa1ab892f47b7f814f4",
+  "frozen_input_sha256_verified": true,
   "n_patients": 43,
   "bootstrap": {
     "resamples": 10000,
