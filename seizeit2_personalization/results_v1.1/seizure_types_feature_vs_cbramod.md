@@ -1,5 +1,7 @@
 Personalized minus generic, per seizure type (k=3, 6 h; mean over patients with that type, 95% patient-bootstrap CI). Descriptive only.
 
+These are **window-level estimates of each seizure type against background**: AUROC/AUPRC of that type's test seizure windows against all of the patient's test background windows. They are not event-level results and not comparisons between types. **A patient appears in every type group they have** (43 patients, 58 patient x type rows), so the groups overlap and no comparison between types is tested. Code, inputs and hashes: `seizure_types_k3_PROVENANCE.md`.
+
 
 **AUROC**
 

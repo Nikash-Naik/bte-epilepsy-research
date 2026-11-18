@@ -1,3 +1,5 @@
+Source: event_ci.py, frozen events.csv ee80a036, verified. Calibration targets and realized test false-alarm rates differ: variant differences are not comparisons at a fixed false-alarm rate.
+
 | Variant | Target FA/24 h | Event sensitivity, % (95% CI) | Realized FA/24 h (95% CI) |
 |---|---|---|---|
 | Generic | 1 | 18.7 (9.6 to 29.1) | 1.7 (0.7 to 3.3) |
