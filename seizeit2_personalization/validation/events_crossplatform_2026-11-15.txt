@@ -1,0 +1,26 @@
+Cross-platform comparison of protected A7 events.csv (2026-11-15)
+Code: PR #18 @ a801b922bd035e94126b20d83dcf4073f929ecf2; identical inputs in both runs:
+  scores d78ddda1..., periods e19ab571..., P_k cut-offs 1998a70e..., generic cut-offs 117b57be...
+Sindhya (Windows, x86-64): events.csv SHA-256 43fb050c7dbb5087dc0afcda445bcc07dd4f941cb6a32814070bf0afad84aaf6
+Edward (macOS):            events.csv SHA-256 ee80a0361a43fa175fd99900e0d0c2c7536d5ce0efa39aa1ab892f47b7f814f4
+
+rows 774 774 cols equal True
+unmatched 0
+fold                         exact 774/774 maxabsdiff 0
+n_seizures                   exact 774/774 maxabsdiff 0
+n_seizures_fully_dropped     exact 774/774 maxabsdiff 0
+n_detected                   exact 774/774 maxabsdiff 0
+sensitivity                  exact 774/774 maxabsdiff 0
+sensitivity_seen_only        exact 774/774 maxabsdiff 0
+n_false_alarms               exact 774/774 maxabsdiff 0
+n_neutral_straddle_alarms    exact 774/774 maxabsdiff 0
+test_hours                   exact 738/774 maxabsdiff 1.42e-14
+usable_test_hours            exact 738/774 maxabsdiff 2.13e-14
+fa_per_24h                   exact 742/774 maxabsdiff 7.11e-15
+fa_per_24h_usable            exact 742/774 maxabsdiff 7.11e-15
+cutoff                       exact 420/774 maxabsdiff 2.22e-16
+cutoff_source                exact 774/774 (string comparison; NaN!=NaN in float comparison)
+
+Conclusion: all integer outcomes (seizures, detections, false alarms, straddles) and sensitivities identical in 774/774 rows;
+real-valued columns differ by at most 2.2e-16 (cut-offs) and 2.1e-14 (hours, rates): floating-point rounding across platforms.
+Byte-level hashes therefore differ; results are numerically identical. Official file: Edward's (ee80a036...).
