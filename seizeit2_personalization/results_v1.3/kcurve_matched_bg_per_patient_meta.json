@@ -1,0 +1,22 @@
+{
+  "amendment": "v1.3 R1 matched-background k-curve (exploratory)",
+  "prereg_tag": "prereg-v1.3",
+  "prereg_tag_commit": "6ce75cc44f8228870b47ca9efd46ec21cc866996",
+  "gap_h": 6,
+  "w": 1.0,
+  "montage": true,
+  "overlap_rule": "earliest",
+  "lgb_params": {
+    "n_estimators": 350,
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "min_child_samples": 100,
+    "colsample_bytree": 0.9,
+    "random_state": 0,
+    "n_jobs": 4,
+    "verbosity": -1
+  },
+  "n_patients": 28,
+  "test_windows": "native T_5",
+  "background": "P_1 background, k=1 masking, identical for k=1,3,5"
+}
