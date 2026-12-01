@@ -1,0 +1,35 @@
+{
+  "amendment": "v1.4 official split (exploratory)",
+  "prereg_tag": "prereg-v1.4",
+  "prereg_tag_commit": "faa86183c6a241bd498bb02ee796e5db0a5f9cad",
+  "generic_training": "sub-001..sub-096",
+  "scored": [
+    "sub-097",
+    "sub-101",
+    "sub-103",
+    "sub-109",
+    "sub-112",
+    "sub-113",
+    "sub-115",
+    "sub-116",
+    "sub-117",
+    "sub-119",
+    "sub-121"
+  ],
+  "k": 3,
+  "gap_h": 6,
+  "w": 1.0,
+  "montage": true,
+  "overlap_rule": "earliest",
+  "lgb_params": {
+    "n_estimators": 350,
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "min_child_samples": 100,
+    "colsample_bytree": 0.9,
+    "random_state": 0,
+    "n_jobs": 4,
+    "verbosity": -1
+  },
+  "generic_windows": 446003
+}
