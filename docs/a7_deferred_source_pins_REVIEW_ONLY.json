@@ -1,0 +1,36 @@
+{
+  "approved_fold0_cutoffs": {
+    "1": {
+      "alarms": 388,
+      "cutoff": "0.9142821888128918",
+      "rank": 33376719
+    },
+    "2": {
+      "alarms": 776,
+      "cutoff": "0.8910719513893128",
+      "rank": 33359327
+    },
+    "5": {
+      "alarms": 1941,
+      "cutoff": "0.8579752425352734",
+      "rank": 33292918
+    }
+  },
+  "limitations": "This file records Edwards terminal parity evidence. For independent signoff, inspect original Fold 0 CSV/manifest and original three-cutoff parity report. No T_k access authorized by this file.",
+  "operational_dependencies_sha256": {
+    "scripts/a7_checkpointed_generic_fold_deferred_review.py": "fe7fb2f898a0db19d458ec8a582704c031897ddff47f418e343ede84be1158a7",
+    "scripts/a7_generic_certified_feasibility.py": "e7ee9f0beaed40f0e428ee4adc4c8f3a7a9ff0c6bb4cda387bac7f487a636e0e",
+    "scripts/a7_generic_stream_preprocess_review.py": "38da8d4b2d891cb7e29d74bd9182da9ddbd97b8504b4969dc67459578bd99ff5",
+    "scripts/a7_verify_team_event_hashes.py": "008aba92ae8b3f45cf806c5512036b135b87459636dbfb82d9f9370006c7ecd1"
+  },
+  "schema": "A7_DEFERRED_SOURCE_PINS_v1",
+  "scientific_source_sha256": {
+    "src/a7_checkpointed_diskbacked_deferred_review.py": "0df6bb5380b206c8eb3b4acd9f98217cff0f756bfd0c5a53a970e94fc9fc1cd6",
+    "src/a7_nonzero_certified_review.py": "05e1e3d238a3b7fb0af6ef87fa91752b3d31b3f0751ec0e5e0d2d2b8fdc18577",
+    "src/alarm_postprocessing.py": "3ce496955621a3162e25156eee5e69ce7530d1415e26d29cafb57d9134762647",
+    "src/event_scorer.py": "27a7b257fa511c761e4511dc956642c6db9c06cd0da5d5c601da17911ea8ec46",
+    "src/threshold_calibration.py": "7663c27951ec951a6f6decd351623cc3fff2d651b3402c501bf3ed7f30f5e39d"
+  },
+  "scope": "Generic-training Fold 0 parity reproduced against approved original; Folds 1-4 training-only authorized by Sindhya Nov 14 2026",
+  "status": "REVIEW_ONLY_PARITY_REPRODUCED_ON_EDWARD_MAC"
+}

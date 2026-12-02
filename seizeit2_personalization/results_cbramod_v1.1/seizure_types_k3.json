@@ -1,0 +1,830 @@
+{
+  "label": "seizure types: CBraMod k=3",
+  "date": "2026-11-16",
+  "k": 3,
+  "gap_h": 6,
+  "level": "group",
+  "min_patients": 5,
+  "reference": "generic",
+  "averaged_variants": {
+    "other_patient": [
+      "other_patient_s0",
+      "other_patient_s1"
+    ]
+  },
+  "n_patients": 43,
+  "primary_patients_scored": [
+    "sub-001",
+    "sub-002",
+    "sub-011",
+    "sub-015",
+    "sub-022",
+    "sub-026",
+    "sub-030",
+    "sub-034",
+    "sub-035",
+    "sub-039",
+    "sub-042",
+    "sub-047",
+    "sub-051",
+    "sub-052",
+    "sub-055",
+    "sub-056",
+    "sub-059",
+    "sub-060",
+    "sub-066",
+    "sub-071",
+    "sub-072",
+    "sub-073",
+    "sub-074",
+    "sub-077",
+    "sub-079",
+    "sub-080",
+    "sub-081",
+    "sub-084",
+    "sub-086",
+    "sub-087",
+    "sub-089",
+    "sub-092",
+    "sub-097",
+    "sub-101",
+    "sub-103",
+    "sub-109",
+    "sub-112",
+    "sub-113",
+    "sub-115",
+    "sub-116",
+    "sub-117",
+    "sub-119",
+    "sub-121"
+  ],
+  "prereg_tag": "prereg-v1.1",
+  "prereg_tag_commit": "d8be8573b4a319b6fc9ade3e64205074105de779",
+  "code_commit": "a40d396544a9667ee754731a9394c62ca2f3b748",
+  "scores_file": "/content/drive/MyDrive/algoverse/cbramod_v1.1/scores_k3_g6_t3.parquet",
+  "scores_sha256": "f59bfb798211e0c835109c1d12f3302149c6e33e67cec357d2f91bccc2cc693f",
+  "seizures_sha256": "baa3949470f9039aaa4bc6cd2154cd32722c406d776d0e523e1d313423c822c4",
+  "test_window_check": {
+    "status": "PASS",
+    "problems": {}
+  },
+  "types": {
+    "focal aware": {
+      "n_patients": 14,
+      "n_seizure_windows": 11271,
+      "auroc": {
+        "personalized": {
+          "n_patients": 14,
+          "mean_gain": 0.007566454254639666,
+          "median_gain": 0.00547027292044,
+          "sd_gain": 0.021773799483473077,
+          "bootstrap_ci95_mean": [
+            -0.0037786929007955846,
+            0.01823416159679743
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 10,
+          "n_worse": 4,
+          "n_equal": 0,
+          "dz": 0.34750270665360067,
+          "leave_one_out": {
+            "most_influential_patient": "sub-052",
+            "gain_of_that_patient": -0.04353346656181334,
+            "mean_without_that_patient": 0.011497217394366821,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              0.004090326082713997,
+              0.011497217394366821
+            ]
+          }
+        },
+        "background_only": {
+          "n_patients": 14,
+          "mean_gain": -0.010393008313444054,
+          "median_gain": -0.006331823752154797,
+          "sd_gain": 0.03414734215447309,
+          "bootstrap_ci95_mean": [
+            -0.028254001135837335,
+            0.006384326542759334
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 4,
+          "n_worse": 10,
+          "n_equal": 0,
+          "dz": -0.3043577525427593,
+          "leave_one_out": {
+            "most_influential_patient": "sub-113",
+            "gain_of_that_patient": -0.09467431213418331,
+            "mean_without_that_patient": -0.003909831096464111,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              -0.015254019801819379,
+              -0.003909831096464111
+            ]
+          }
+        },
+        "other_patient": {
+          "n_patients": 14,
+          "mean_gain": -0.012028693366176877,
+          "median_gain": -0.004205221505332479,
+          "sd_gain": 0.02828635044624986,
+          "bootstrap_ci95_mean": [
+            -0.02618945170832252,
+            0.002387344321960809
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 4,
+          "n_worse": 10,
+          "n_equal": 0,
+          "dz": -0.4252472721439967,
+          "leave_one_out": {
+            "most_influential_patient": "sub-116",
+            "gain_of_that_patient": 0.04783667889204224,
+            "mean_without_that_patient": -0.016633722001424503,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              -0.016633722001424503,
+              -0.007718991555985253
+            ]
+          }
+        }
+      },
+      "auprc": {
+        "personalized": {
+          "n_patients": 14,
+          "mean_gain": 0.0022056380887416844,
+          "median_gain": 0.00025498893180196853,
+          "sd_gain": 0.005089230123932819,
+          "bootstrap_ci95_mean": [
+            0.0001840979115564129,
+            0.005148530008439944
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 11,
+          "n_worse": 3,
+          "n_equal": 0,
+          "dz": 0.43339327069714567,
+          "leave_one_out": {
+            "most_influential_patient": "sub-087",
+            "gain_of_that_patient": 0.01834475630466323,
+            "mean_without_that_patient": 0.0009641674567477195,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              0.0009641674567477195,
+              0.002478778614097579
+            ]
+          }
+        },
+        "background_only": {
+          "n_patients": 14,
+          "mean_gain": -0.003214452589173539,
+          "median_gain": -4.5776820027049225e-05,
+          "sd_gain": 0.00959566784500153,
+          "bootstrap_ci95_mean": [
+            -0.008949887874818917,
+            0.00016739857103042555
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 6,
+          "n_worse": 8,
+          "n_equal": 0,
+          "dz": -0.33498998100981336,
+          "leave_one_out": {
+            "most_influential_patient": "sub-087",
+            "gain_of_that_patient": -0.03486412725507437,
+            "mean_without_that_patient": -0.0007798622302580901,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              -0.003555874249227607,
+              -0.0007798622302580901
+            ]
+          }
+        },
+        "other_patient": {
+          "n_patients": 14,
+          "mean_gain": -0.00102086867834061,
+          "median_gain": -6.275969779233898e-05,
+          "sd_gain": 0.003104083803068049,
+          "bootstrap_ci95_mean": [
+            -0.0028231487281006624,
+            0.00011595652706001451
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 5,
+          "n_worse": 9,
+          "n_equal": 0,
+          "dz": -0.3288792259189628,
+          "leave_one_out": {
+            "most_influential_patient": "sub-087",
+            "gain_of_that_patient": -0.011217756842674093,
+            "mean_without_that_patient": -0.00023649266569957292,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              -0.0011656367915160218,
+              -0.00023649266569957292
+            ]
+          }
+        }
+      }
+    },
+    "focal impaired awareness": {
+      "n_patients": 25,
+      "n_seizure_windows": 7815,
+      "auroc": {
+        "personalized": {
+          "n_patients": 25,
+          "mean_gain": -0.0009415616935976412,
+          "median_gain": 0.0003779490717907841,
+          "sd_gain": 0.028209795327978966,
+          "bootstrap_ci95_mean": [
+            -0.012473173670431341,
+            0.009294025983257664
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 13,
+          "n_worse": 12,
+          "n_equal": 0,
+          "dz": -0.03337711892804071,
+          "leave_one_out": {
+            "most_influential_patient": "sub-066",
+            "gain_of_that_patient": -0.09081269876069398,
+            "mean_without_that_patient": 0.0028030690175313727,
+            "sign_flips_without_one_patient": true,
+            "range_of_loo_means": [
+              -0.003110892645109634,
+              0.0028030690175313727
+            ]
+          }
+        },
+        "background_only": {
+          "n_patients": 25,
+          "mean_gain": 0.004195114331891805,
+          "median_gain": 0.003967214191893165,
+          "sd_gain": 0.04071605637215779,
+          "bootstrap_ci95_mean": [
+            -0.010833114533953376,
+            0.020193617883364802
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 16,
+          "n_worse": 9,
+          "n_equal": 0,
+          "dz": 0.10303341496404063,
+          "leave_one_out": {
+            "most_influential_patient": "sub-022",
+            "gain_of_that_patient": 0.1381445154438854,
+            "mean_without_that_patient": -0.0013861107144412614,
+            "sign_flips_without_one_patient": true,
+            "range_of_loo_means": [
+              -0.0013861107144412614,
+              0.007795258884222556
+            ]
+          }
+        },
+        "other_patient": {
+          "n_patients": 25,
+          "mean_gain": -0.0012229082957241832,
+          "median_gain": 0.0004172302551157525,
+          "sd_gain": 0.024033191675795637,
+          "bootstrap_ci95_mean": [
+            -0.01070312484687694,
+            0.007699800041445219
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 13,
+          "n_worse": 12,
+          "n_equal": 0,
+          "dz": -0.050884140243253724,
+          "leave_one_out": {
+            "most_influential_patient": "sub-066",
+            "gain_of_that_patient": -0.05122329432224915,
+            "mean_without_that_patient": 0.0008604411220476902,
+            "sign_flips_without_one_patient": true,
+            "range_of_loo_means": [
+              -0.0029221340352996263,
+              0.0008604411220476902
+            ]
+          }
+        }
+      },
+      "auprc": {
+        "personalized": {
+          "n_patients": 25,
+          "mean_gain": 0.002658537246263984,
+          "median_gain": 6.022461073968343e-06,
+          "sd_gain": 0.010741544142343358,
+          "bootstrap_ci95_mean": [
+            -0.0001924792156102403,
+            0.00733143473968711
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 14,
+          "n_worse": 11,
+          "n_equal": 0,
+          "dz": 0.2475004720954395,
+          "leave_one_out": {
+            "most_influential_patient": "sub-034",
+            "gain_of_that_patient": 0.05244977786956567,
+            "mean_without_that_patient": 0.0005839022202930802,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              0.0005839022202930802,
+              0.0030169431879338714
+            ]
+          }
+        },
+        "background_only": {
+          "n_patients": 25,
+          "mean_gain": -0.0017967277133939736,
+          "median_gain": 7.937928905307756e-05,
+          "sd_gain": 0.009902055583782533,
+          "bootstrap_ci95_mean": [
+            -0.006099127821371098,
+            0.0010785495999317235
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 16,
+          "n_worse": 9,
+          "n_equal": 0,
+          "dz": -0.18144997250233907,
+          "leave_one_out": {
+            "most_influential_patient": "sub-034",
+            "gain_of_that_patient": -0.04570682602555677,
+            "mean_without_that_patient": 3.285971627947637e-05,
+            "sign_flips_without_one_patient": true,
+            "range_of_loo_means": [
+              -0.002227481567912676,
+              3.285971627947637e-05
+            ]
+          }
+        },
+        "other_patient": {
+          "n_patients": 25,
+          "mean_gain": -0.002233121604531493,
+          "median_gain": 9.104189634376574e-06,
+          "sd_gain": 0.01521423057182441,
+          "bootstrap_ci95_mean": [
+            -0.008827178737582105,
+            0.0022647061939978764
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 15,
+          "n_worse": 10,
+          "n_equal": 0,
+          "dz": -0.14677847781977638,
+          "leave_one_out": {
+            "most_influential_patient": "sub-034",
+            "gain_of_that_patient": -0.0708577296053489,
+            "mean_without_that_patient": 0.0006262370621692327,
+            "sign_flips_without_one_patient": true,
+            "range_of_loo_means": [
+              -0.003276057381758327,
+              0.0006262370621692327
+            ]
+          }
+        }
+      }
+    },
+    "focal to bilateral tonic-clonic": {
+      "n_patients": 8,
+      "n_seizure_windows": 1450,
+      "auroc": {
+        "personalized": {
+          "n_patients": 8,
+          "mean_gain": -0.003449058164895824,
+          "median_gain": -0.001976121941716702,
+          "sd_gain": 0.012163367932982894,
+          "bootstrap_ci95_mean": [
+            -0.0114062939162555,
+            0.004500472948085907
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 1,
+          "n_worse": 7,
+          "n_equal": 0,
+          "dz": -0.28356111431465936,
+          "leave_one_out": {
+            "most_influential_patient": "sub-080",
+            "gain_of_that_patient": -0.026316486754317636,
+            "mean_without_that_patient": -0.00018228265212127948,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              -0.006494825043118364,
+              -0.00018228265212127948
+            ]
+          }
+        },
+        "background_only": {
+          "n_patients": 8,
+          "mean_gain": 0.013029938830929552,
+          "median_gain": 0.007491218122691601,
+          "sd_gain": 0.016428939286630775,
+          "bootstrap_ci95_mean": [
+            0.0031064954096050312,
+            0.024364191939134888
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 7,
+          "n_worse": 1,
+          "n_equal": 0,
+          "dz": 0.7931089526597012,
+          "leave_one_out": {
+            "most_influential_patient": "sub-080",
+            "gain_of_that_patient": 0.0378452024967979,
+            "mean_without_that_patient": 0.009484901164376931,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              0.009484901164376931,
+              0.015684898237601188
+            ]
+          }
+        },
+        "other_patient": {
+          "n_patients": 8,
+          "mean_gain": 0.005327401890833444,
+          "median_gain": 0.0005404330157182669,
+          "sd_gain": 0.010040064295630008,
+          "bootstrap_ci95_mean": [
+            -0.0008432668366880891,
+            0.012020899840374171
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 4,
+          "n_worse": 4,
+          "n_equal": 0,
+          "dz": 0.530614320184406,
+          "leave_one_out": {
+            "most_influential_patient": "sub-109",
+            "gain_of_that_patient": 0.02127778552980919,
+            "mean_without_that_patient": 0.003048775656694052,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              0.003048775656694052,
+              0.006888336567722237
+            ]
+          }
+        }
+      },
+      "auprc": {
+        "personalized": {
+          "n_patients": 8,
+          "mean_gain": 0.03600988969743434,
+          "median_gain": 0.003096911249441852,
+          "sd_gain": 0.07315011128574705,
+          "bootstrap_ci95_mean": [
+            -0.0067023798482263,
+            0.08579736319844704
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 4,
+          "n_worse": 4,
+          "n_equal": 0,
+          "dz": 0.49227388809797606,
+          "leave_one_out": {
+            "most_influential_patient": "sub-115",
+            "gain_of_that_patient": 0.16858544717006077,
+            "mean_without_that_patient": 0.017070524344201997,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              0.017070524344201997,
+              0.04781836328071272
+            ]
+          }
+        },
+        "background_only": {
+          "n_patients": 8,
+          "mean_gain": 0.05571758199151154,
+          "median_gain": 0.03276041279252302,
+          "sd_gain": 0.05559152817120202,
+          "bootstrap_ci95_mean": [
+            0.022271476282493163,
+            0.09389452378062918
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 8,
+          "n_worse": 0,
+          "n_equal": 0,
+          "dz": 1.0022675005429122,
+          "leave_one_out": {
+            "most_influential_patient": "sub-103",
+            "gain_of_that_patient": 0.14062727220683455,
+            "mean_without_that_patient": 0.043587626246465394,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              0.043587626246465394,
+              0.06260815011604572
+            ]
+          }
+        },
+        "other_patient": {
+          "n_patients": 8,
+          "mean_gain": 0.0072526742385495046,
+          "median_gain": 0.0011800044162665747,
+          "sd_gain": 0.04308896028642775,
+          "bootstrap_ci95_mean": [
+            -0.020178978370492057,
+            0.03522250097297579
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 6,
+          "n_worse": 2,
+          "n_equal": 0,
+          "dz": 0.16831861781621976,
+          "leave_one_out": {
+            "most_influential_patient": "sub-116",
+            "gain_of_that_patient": 0.08298756344324731,
+            "mean_without_that_patient": -0.003566595647835897,
+            "sign_flips_without_one_patient": true,
+            "range_of_loo_means": [
+              -0.003566595647835897,
+              0.01803330076401639
+            ]
+          }
+        }
+      }
+    },
+    "focal unknown awareness": {
+      "n_patients": 10,
+      "n_seizure_windows": 1118,
+      "auroc": {
+        "personalized": {
+          "n_patients": 10,
+          "mean_gain": -0.010072733042043236,
+          "median_gain": 0.006539026413433513,
+          "sd_gain": 0.04109929145705619,
+          "bootstrap_ci95_mean": [
+            -0.03520345023351361,
+            0.013100768766040662
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 6,
+          "n_worse": 4,
+          "n_equal": 0,
+          "dz": -0.24508288792686436,
+          "leave_one_out": {
+            "most_influential_patient": "sub-097",
+            "gain_of_that_patient": -0.06913561565032611,
+            "mean_without_that_patient": -0.0035101905300118055,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              -0.016040907333884673,
+              -0.0035101905300118055
+            ]
+          }
+        },
+        "background_only": {
+          "n_patients": 10,
+          "mean_gain": -0.010737157450605678,
+          "median_gain": 0.004227205828402164,
+          "sd_gain": 0.05041953759105303,
+          "bootstrap_ci95_mean": [
+            -0.04207682870838056,
+            0.016720166525212802
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 6,
+          "n_worse": 4,
+          "n_equal": 0,
+          "dz": -0.21295628567031902,
+          "leave_one_out": {
+            "most_influential_patient": "sub-051",
+            "gain_of_that_patient": -0.09716441603061732,
+            "mean_without_that_patient": -0.0011341287194932732,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              -0.01693412398311765,
+              -0.0011341287194932732
+            ]
+          }
+        },
+        "other_patient": {
+          "n_patients": 10,
+          "mean_gain": -0.025402801419650844,
+          "median_gain": 0.003145556205331801,
+          "sd_gain": 0.06319456507400523,
+          "bootstrap_ci95_mean": [
+            -0.06454147858709235,
+            0.008903825365849041
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 6,
+          "n_worse": 4,
+          "n_equal": 0,
+          "dz": -0.4019776287708033,
+          "leave_one_out": {
+            "most_influential_patient": "sub-052",
+            "gain_of_that_patient": -0.1522005432718988,
+            "mean_without_that_patient": -0.011314163436067738,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              -0.032290642659093725,
+              -0.011314163436067738
+            ]
+          }
+        }
+      },
+      "auprc": {
+        "personalized": {
+          "n_patients": 10,
+          "mean_gain": -0.0008718958396052582,
+          "median_gain": -0.00012519580558727227,
+          "sd_gain": 0.0017152146965480827,
+          "bootstrap_ci95_mean": [
+            -0.0019986713672588466,
+            -6.14724038348839e-05
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 5,
+          "n_worse": 5,
+          "n_equal": 0,
+          "dz": -0.5083304389590253,
+          "leave_one_out": {
+            "most_influential_patient": "sub-052",
+            "gain_of_that_patient": -0.005342493339521562,
+            "mean_without_that_patient": -0.0003751627840590022,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              -0.0010425306777628305,
+              -0.0003751627840590022
+            ]
+          }
+        },
+        "background_only": {
+          "n_patients": 10,
+          "mean_gain": -0.0006282875555093006,
+          "median_gain": 2.6931375823929245e-05,
+          "sd_gain": 0.0019850298697725826,
+          "bootstrap_ci95_mean": [
+            -0.0019330217309653864,
+            0.0003251110887795161
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 7,
+          "n_worse": 3,
+          "n_equal": 0,
+          "dz": -0.31651289740102556,
+          "leave_one_out": {
+            "most_influential_patient": "sub-052",
+            "gain_of_that_patient": -0.005752154616943124,
+            "mean_without_that_patient": -5.896899312776463e-05,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              -0.0008586145157798078,
+              -5.896899312776463e-05
+            ]
+          }
+        },
+        "other_patient": {
+          "n_patients": 10,
+          "mean_gain": -0.0010273341552982684,
+          "median_gain": -3.4048332297948906e-06,
+          "sd_gain": 0.002225048197481669,
+          "bootstrap_ci95_mean": [
+            -0.0024972510161107753,
+            -4.767992789998939e-05
+          ],
+          "bootstrap": {
+            "resamples": 10000,
+            "seed": 0,
+            "unit": "patient",
+            "interval": "percentile"
+          },
+          "n_improved": 5,
+          "n_worse": 5,
+          "n_equal": 0,
+          "dz": -0.46171321432992557,
+          "leave_one_out": {
+            "most_influential_patient": "sub-052",
+            "gain_of_that_patient": -0.007040694003169768,
+            "mean_without_that_patient": -0.00035918306109032394,
+            "sign_flips_without_one_patient": false,
+            "range_of_loo_means": [
+              -0.0011851674104745946,
+              -0.00035918306109032394
+            ]
+          }
+        }
+      }
+    },
+    "unknown onset": {
+      "n_patients": 1,
+      "n_seizure_windows": 52,
+      "not_summarized": "fewer than 5 patients"
+    }
+  }
+}

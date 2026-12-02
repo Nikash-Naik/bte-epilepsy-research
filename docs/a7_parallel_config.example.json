@@ -1,0 +1,10 @@
+{
+  "archive": "/absolute/path/to/generic_trainfold_scores.zip",
+  "folds": "/absolute/path/to/repository/seizeit2_personalization/splits_exact/folds.csv",
+  "fold_hours_audit": "/absolute/path/to/a7_generic_fold_background_hours_CANDIDATES_NOT_APPROVED.csv",
+  "hours_csv": "/absolute/path/to/generic_fold_calibration_hours_CANDIDATE.csv",
+  "audit_manifest": "/absolute/path/to/archive_audit_manifest.json",
+  "team_manifest": "/absolute/path/to/repository/seizeit2_personalization/validation/event_inputs_sha256.json",
+  "team_receipt": "/absolute/path/to/a7_sindhya_event_hashes_VERIFIED_REVIEW_ONLY.json",
+  "out_root": "/absolute/path/to/separate_a7_training_output_directory"
+}

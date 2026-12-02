@@ -1,0 +1,39 @@
+{
+  "cache": {
+    "embedder": {
+      "hub_id": "braindecode/cbramod-pretrained",
+      "weights_sha256": "288c4c947a002fff002f786e8b2d94f02af2c33e72296988bc9752e8719ea5bd",
+      "input_scale": 0.01,
+      "braindecode": "1.8.1",
+      "torch": "2.14.1+cu130"
+    },
+    "code_commit": "abcbce04a803ff94343891c2f220a498a84e110b",
+    "mne": "1.13.2",
+    "out": "/content/drive/MyDrive/algoverse/cbramod_v1.1",
+    "features": "/content/drive/MyDrive/SeizeIT2/features",
+    "batch": 1024,
+    "export": {
+      "fs": 200,
+      "window_samples": 400,
+      "preprocessing": "0.5-40 Hz band-pass, 50 Hz notch, resample"
+    }
+  },
+  "settings": {
+    "patients": "all",
+    "gap": 6,
+    "sim_k": 3,
+    "freeze_tag": "prereg-v1.1"
+  },
+  "inputs": {
+    "splits": {
+      "folds.csv": "03c92f95ecbf7ca6109b6f07f7ff1214ec0790b4d028f304e34d1a22a660c881",
+      "periods_k.csv": "8c0bfa2c41b0dd4c96aa79bd4bddad8312531708ff59566c1a7f722fbdd761c3",
+      "donors.csv": "01f722f770fd02003290f1b76af131a89676b9bcf0dd1792f55d41e4bf4163fb"
+    },
+    "generic_probes": "2704bf8661a602e8264bd875bac17b068dd3f03f31f89b635f437a52dfa31710",
+    "w_selection": "2e7e432b1388ed584a03884b040b76f4a14d435d52a03c21373072edd40ecf20",
+    "annotations": "12678355a30dfd2f6495528f9575b6f0a175c0c2b7bbc2dca1ae8e4eef538228",
+    "emb_sub": "32b3ef2ff7a921603d01aed1dfeb4d1cabe1209efb55cff4f6fa1ff72cd77a94",
+    "raw_sub_names_sizes": "d7457d989959dae5afacf2d156081a0bba485b198d0c88bdb543d4874ff71190"
+  }
+}
