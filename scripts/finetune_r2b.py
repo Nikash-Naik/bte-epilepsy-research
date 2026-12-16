@@ -292,7 +292,8 @@ def rehearse(args) -> None:
     w_of = {int(f): float(w) for f, w in w_sel["w_by_fold"].items()}
     D = Data(args, device)
     args.out.mkdir(parents=True, exist_ok=True)
-    rows_path, picks_path = args.out / "rehearsal_sealed_r2b.csv", args.out / "r2b_settings.json"
+    rows_path, picks_path = args.out / "rehearsal_sealed_r2b.csv", args.out / args.settings_name
+    lrs, grid = tuple(args.lrs or LRS), tuple(args.grid or LRS)
     done = set()
     if rows_path.exists():
         import pandas as pd
@@ -307,7 +308,7 @@ def rehearse(args) -> None:
         for i, p in enumerate(D.cohort, 1):
             g = D.study.fold_of[p]
             folds = [f for f in sorted(set(D.study.fold_of.values())) if f != g]
-            if all((f, p, lr, e) in done for f in folds for lr in LRS for e in EPOCHS):
+            if all((f, p, lr, e) in done for f in folds for lr in lrs for e in EPOCHS):
                 print(f"[rehearsal {i}/43] sub-{p} already done", flush=True)
                 continue
             X, label, abs_s, *_ = D.patient(p)
@@ -322,7 +323,7 @@ def rehearse(args) -> None:
                     continue
                 gen = D.generic({f, g})
                 Xp, yp, wp, *_ = patient_set(X, label, abs_s, per, w_of[f], gen[2].sum())
-                for lr in LRS:
+                for lr in lrs:
                     if all((f, p, lr, e) in done for e in EPOCHS):
                         continue
                     t0 = time.time()
@@ -334,13 +335,15 @@ def rehearse(args) -> None:
             print(f"[rehearsal {i}/43] sub-{p} done ({time.time() - t_start:.0f}s)", flush=True)
     import pandas as pd
     rows = pd.read_csv(rows_path, dtype={"patient": str})
+    rows = rows[rows.lr.isin(grid)]
+    assert (rows.groupby(["test_fold", "patient"]).lr.nunique() == len(grid)).all(), "every pair needs every lr of --grid"
     picks = {}
     for f, r in rows.groupby("test_fold"):
         mean = r.groupby(["lr", "epochs", "w"])["gain"].mean().round(12).reset_index()
         best = mean.sort_values(["gain", "lr", "epochs"], ascending=[False, True, True]).iloc[0]
         picks[str(int(f))] = {"lr": float(best.lr), "epochs": int(best.epochs), "w": float(best.w),
                               "n_rehearsal_patients": int(r.patient.nunique())}
-    sealed = {"k": K, "gap_h": GAP, "grid": {"lr": LRS, "epochs": EPOCHS}, "trainable": "last encoder layer + proj_out + probe",
+    sealed = {"k": K, "gap_h": GAP, "grid": {"lr": grid, "epochs": EPOCHS}, "trainable": "last encoder layer + proj_out + probe",
               "folds": picks, "rehearsal_sha256": hashlib.sha256(rows_path.read_bytes()).hexdigest()}
     picks_path.write_text(json.dumps(sealed, indent=2))
     print(json.dumps(sealed, indent=2))  # settings and SHA-256 only: gains stay sealed
@@ -351,9 +354,9 @@ def run(args) -> None:
     import torch
     device = "cuda" if torch.cuda.is_available() else "cpu"
     amend = tag_commit(AMENDMENT_TAG)
-    settings = json.loads((args.out / "r2b_settings.json").read_text())
+    settings = json.loads((args.out / args.settings_name).read_text())
     D = Data(args, device)
-    scores_dir = args.out / "scores" / f"k{K}_g{GAP}_t{K}"
+    scores_dir = args.out / "scores" / f"k{K}_g{GAP}_t{K}{args.tag}"
     scores_dir.mkdir(parents=True, exist_ok=True)
     meta = {"amendment": "v1.3 R2b last-layer fine-tuning (exploratory)", "amendment_commit": amend,
             "code_commit": PS.code_commit(), "settings": settings, "patients": D.cohort}
@@ -395,7 +398,7 @@ def run(args) -> None:
         (args.tmp / "tok_all" / f"sub-{p}.npz").unlink(missing_ok=True)  # free local disk once scored
         print(f"[{i}/43] sub-{p} done: {int(keep.sum())} test windows ({time.time() - t_start:.0f}s)", flush=True)
     allp = pd.concat([pd.read_parquet(scores_dir / f"sub-{p}.parquet") for p in D.cohort], ignore_index=True)
-    allp.to_parquet(args.out / f"scores_k{K}_g{GAP}_t{K}.parquet", index=False)
+    allp.to_parquet(args.out / f"scores_k{K}_g{GAP}_t{K}{args.tag}.parquet", index=False)
     print(f"k{K}_g{GAP}_t{K}: {len(D.cohort)} patients, {len(allp):,} windows")
 
 
@@ -411,6 +414,10 @@ def main() -> None:
             c.add_argument(n, type=Path, required=True)
         c.add_argument("--freeze-tag", required=True)
         c.add_argument("--gates-cleared", action="store_true")
+        c.add_argument("--settings-name", default="r2b_settings.json")
+        c.add_argument("--lrs", type=float, nargs="+", help="rehearse: lrs to run (default the v1.3 grid)")
+        c.add_argument("--grid", type=float, nargs="+", help="rehearse: lrs to choose from (default the v1.3 grid)")
+        c.add_argument("--tag", default="", help="run: suffix of the scores folder/file (v1.5: _v15)")
     args = ap.parse_args()
     if args.cmd != "tokens-sub" and REPO in args.out.resolve().parents:
         sys.exit("--out must be outside the repository: scores are never committed.")
