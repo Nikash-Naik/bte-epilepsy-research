@@ -1,0 +1,4 @@
+Recomputed from saved patient_sweep.csv.gz with original summarize(), 10000 resamples, seed 0.
+curve_points.csv: 7539 rows; shared_budget_comparisons.csv: 54 rows; matched_pairs.csv: 6 rows.
+All columns agree with original outputs (rtol=1e-10, atol=1e-12).
+Raw-score sweep not rerun during this verification.

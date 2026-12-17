@@ -1,0 +1,1 @@
+Completed 43 patient(s); smoke=False; exploratory only.

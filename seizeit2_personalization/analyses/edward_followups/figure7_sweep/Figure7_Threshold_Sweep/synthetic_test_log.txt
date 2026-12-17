@@ -1,0 +1,10 @@
+test_frozen_reference (test_sweep.SweepTests.test_frozen_reference) ... ok
+test_nonmonotone_choice (test_sweep.SweepTests.test_nonmonotone_choice) ... ok
+test_paired_summary (test_sweep.SweepTests.test_paired_summary) ... ok
+test_shift_anchor_and_endpoints (test_sweep.SweepTests.test_shift_anchor_and_endpoints) ... ok
+test_zero_alarm_and_threshold_only (test_sweep.SweepTests.test_zero_alarm_and_threshold_only) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.041s
+
+OK

@@ -1,0 +1,14 @@
+[
+  "/usr/bin/python3",
+  "-u",
+  "/content/seizeit2_heldout/Heldout_Calibration/heldout_calibration.py",
+  "--repo",
+  "/content/seizeit2_heldout/bte-epilepsy-research-main",
+  "--data",
+  "/content/seizeit2_heldout/data",
+  "--out",
+  "/content/seizeit2_heldout/full_20261211T225026667072Z",
+  "--mode",
+  "run",
+  "--approve-posthoc"
+]
