@@ -1,0 +1,14 @@
+[
+  "/usr/bin/python3",
+  "-u",
+  "/content/seizeit2_smooth_bp1/Smooth_Calibration/run_smooth.py",
+  "--repo",
+  "/content/seizeit2_smooth_bp1/bte-epilepsy-research-main",
+  "--data",
+  "/content/seizeit2_smooth_bp1/data",
+  "--out",
+  "/content/seizeit2_smooth_bp1/full_20261216T221451719305Z",
+  "--mode",
+  "run",
+  "--approve-posthoc"
+]

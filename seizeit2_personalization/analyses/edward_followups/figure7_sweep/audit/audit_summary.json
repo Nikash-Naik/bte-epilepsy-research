@@ -1,0 +1,13 @@
+{
+  "expected_sha256": "d78ddda1b3e93a163659744459ebcb9c47b604464dc7664a6457c2fd50375641",
+  "actual_sha256": "a78d2a65fd9029fc2ca06a602517c4948d030cfa645eca326464f952014da8ec",
+  "hash_match": false,
+  "rows": 8754514,
+  "expected_rows": 8754514,
+  "patients": 43,
+  "cohort_match": true,
+  "count_matches": 43,
+  "window_metric_matches": 43,
+  "original_event_replay_passes": 43,
+  "new_thresholds_evaluated": 0
+}

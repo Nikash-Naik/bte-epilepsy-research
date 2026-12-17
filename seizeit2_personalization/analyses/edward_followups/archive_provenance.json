@@ -1,0 +1,665 @@
+{
+  "bundle_prepared": "2026-12-17",
+  "archives": {
+    "Figure7_Sweep_and_Bootstrap_Code.zip": "9dafb82e4e88ebeb444a7b72b9096fb4077c1c58d03e5458412a5f0b2bb6d41b",
+    "Threshold_Clinical_Value.zip": "28cc04436ea9e14dd072379d5d8588c2858e038666b34785a1e7ba1af89df3da",
+    "Heldout_Calibration_PyCharm.zip": "fd51ffb09ff9254c99f87ff0359790f81f6019985843385a1876d7b6adc8bb39",
+    "Heldout_Calibration_Results.zip": "7ec73e8d3b62219c5d84c72ec0111abb09ec2cc78fd22ec0c1bb9a4871cc5bd6",
+    "seizeit2_cohort_size_analysis.zip": "e0050705b06b944daeb224e75be2eb0254f6a5ede81f44855ddb72fa229f9967",
+    "SeizeIT2_BP1_Smooth_Calibration_Code.zip": "b6b1ef2537e90fe31199fe56546a3ee6ba88c3c406fa9fb08a443e94719d96fe",
+    "BP1_Smooth_Calibration_Results.zip": "758549843eae1a1b19ad49c2255a08d253f358f15b7eb6a624d8979666f0c3f9"
+  },
+  "files": [
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "README_reproduction.md",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/README_reproduction.md",
+      "sha256": "19fc137afa34a8c4c10a8df6bdd0f67ca9ea19130fb9872dbff90b782e68dfb0",
+      "bytes": 2650
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "run_anchored.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/run_anchored.py",
+      "sha256": "5694c7336fa6e8437126148fb5e0e6be39e29f129f89d6baa5a2a9fb37e78b1b",
+      "bytes": 7537
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "manifest.json",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/manifest.json",
+      "sha256": "3bfceaef80223df53cd8cb6c555959259d5f20e5667b87c71aaf5dfc09a75e40",
+      "bytes": 11267
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "shared_budget_comparisons.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/shared_budget_comparisons.csv",
+      "sha256": "dabd25e06f44f2494c7f5bbd03233e9290d3d418deb8d3dd15385c7046ab2898",
+      "bytes": 12245
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "audit/patient_audit.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/audit/patient_audit.csv",
+      "sha256": "4786da12c5e009d9aa96a9f336a4bdc6e07992075d10aa74a1e0e30c78f15466",
+      "bytes": 9347
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "audit/audit_summary.json",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/audit/audit_summary.json",
+      "sha256": "7034b183885a46d534ca2d1fae4e783d09f4d963abb58819a5bf5a71ee500e39",
+      "bytes": 415
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "audit/audit_scores.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/audit/audit_scores.py",
+      "sha256": "7933910338175f6ce5751c67fd3fdb5e9896964f4f67c3d965f9da8303826494",
+      "bytes": 2841
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "audit/audit.log",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/audit/audit.log",
+      "sha256": "932c14ba5bfcbcfc4dc38ed0397778f1a8a5c347e5ff82aca9cc31e38fe9620a",
+      "bytes": 1776
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "table5_original_points.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/table5_original_points.csv",
+      "sha256": "b319ba083e0ba95e62555a1773c4b03660cc4563554b45a00e5d9a76762e9093",
+      "bytes": 1023
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "anchor_audit.json",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/anchor_audit.json",
+      "sha256": "32ef7625b89bcd7557132ed4683c10e6b7ee4d9aad47bd3fb97b7e1dc4c8a9fd",
+      "bytes": 497
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "primary_per_patient.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/primary_per_patient.csv",
+      "sha256": "c92866906ee5186ee5ea53c6c98358f92f54da2de6fd46ee2fb6fa3765ad74c7",
+      "bytes": 16945
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "anchored_run.log",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/anchored_run.log",
+      "sha256": "bc4f83eb17e7b8a957e6deffe1ac08d294ab6b186cdef879718fbe5f3befe566",
+      "bytes": 2466
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/synthetic_test_log.txt",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/synthetic_test_log.txt",
+      "sha256": "52a165ec1708f45dc1b7a55f89e0dbca805b1e342f63f130076b8cfb1a21f53e",
+      "bytes": 519
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/reference_audit/original_operating_points.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/reference_audit/original_operating_points.csv",
+      "sha256": "01f6b7bddb050e8037eeca7523b3e8af060a738802637f550e501fdf29bbd5da",
+      "bytes": 1021
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/approval.example.json",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/approval.example.json",
+      "sha256": "68888182df49288717090572e45801f178bf1514fe07148c8b45dada10848232",
+      "bytes": 267
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/test_sweep.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/test_sweep.py",
+      "sha256": "8bd95db0b10546f775f22fe603cc89dbec7fdabae9e7198123bb88e076f5efbe",
+      "bytes": 2123
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/sweep.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/sweep.py",
+      "sha256": "904c9e17736d3b1fdce7977fb64d48a93dc9983d1261da69dae52c7995d5ee24",
+      "bytes": 13204
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/README.md",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/README.md",
+      "sha256": "cf47e5c454b818075f17c42905c6ef47ae1d9b2a5b1979d9c1d990d5c738ebd4",
+      "bytes": 5733
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/frozen_sha256.txt",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/frozen_sha256.txt",
+      "sha256": "93a05b670838658fb656bbfcf6f0c18e469bcc8dce128dfe5d41c8bee14c896b",
+      "bytes": 919
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/frozen/prereg_amendment_v1.1.md",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/frozen/prereg_amendment_v1.1.md",
+      "sha256": "cc03192d2222e6d367d64ab3d9d3865c6c17ef785546ab043db89b9ada8ec171",
+      "bytes": 22197
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/frozen/periods_k.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/frozen/periods_k.csv",
+      "sha256": "e19ab571aea93afef7d8067441ed67588c0a8eb0978a7809527854af97e1319c",
+      "bytes": 122158
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/frozen/event_scorer_spec.md",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/frozen/event_scorer_spec.md",
+      "sha256": "e2e117281be572c10fd03d473632a31df6c3cf845fb05b53b1ae3449cc43fbb6",
+      "bytes": 11332
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/frozen/alarm_postprocessing.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/frozen/alarm_postprocessing.py",
+      "sha256": "3ce496955621a3162e25156eee5e69ce7530d1415e26d29cafb57d9134762647",
+      "bytes": 1252
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/frozen/events.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/frozen/events.csv",
+      "sha256": "ee80a0361a43fa175fd99900e0d0c2c7536d5ce0efa39aa1ab892f47b7f814f4",
+      "bytes": 124424
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/frozen/folds.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/frozen/folds.csv",
+      "sha256": "926aed048cce1504bf5292a62a65f763b496393aa22a8a02cbc1e327552f0050",
+      "bytes": 2908
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/frozen/seizures.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/frozen/seizures.csv",
+      "sha256": "baa3949470f9039aaa4bc6cd2154cd32722c406d776d0e523e1d313423c822c4",
+      "bytes": 35817
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/frozen/recordings_exact.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/frozen/recordings_exact.csv",
+      "sha256": "c9cba096b4134ca4147026f0f5ad01074331b288278d799911277c7e1cb6b719",
+      "bytes": 73026
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/frozen/event_scorer.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/frozen/event_scorer.py",
+      "sha256": "27a7b257fa511c761e4511dc956642c6db9c06cd0da5d5c601da17911ea8ec46",
+      "bytes": 9797
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "Figure7_Threshold_Sweep/frozen/a7_primary_events_runner_DRAFT.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/Figure7_Threshold_Sweep/frozen/a7_primary_events_runner_DRAFT.py",
+      "sha256": "16a011afa1c94a1974a8fa71f5fa7eae42977f5dbe0edaf952df7e5b7a19edce",
+      "bytes": 22601
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "summary_verification.txt",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/summary_verification.txt",
+      "sha256": "c55eb8e411e06297457b71dc74ceb598b5e85a247ba1a6f4c920d0d6504b3cc5",
+      "bytes": 309
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "matched_pairs.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/matched_pairs.csv",
+      "sha256": "0ae4d44c92dacc4fcaaef97c5da924a59cc6c83ba715781a45db73652c541f62",
+      "bytes": 1605
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "curve_points.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/curve_points.csv",
+      "sha256": "423a9416b260aaae1a43ed22178437edccaad67ba3eedda0057723b0a8d2c796",
+      "bytes": 522966
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "reproduce_summaries.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/reproduce_summaries.py",
+      "sha256": "b6e9ed247b6b41d646c58f8292ee489e3ef1d066cf4025d29a6c349837cf413f",
+      "bytes": 1077
+    },
+    {
+      "source_archive": "Figure7_Sweep_and_Bootstrap_Code.zip",
+      "archive_member": "patient_sweep.csv.gz",
+      "destination": "seizeit2_personalization/analyses/edward_followups/figure7_sweep/patient_sweep.csv.gz",
+      "sha256": "6076a9f1e9a2a9ce76fc5d7c173a036617cf77a06fc34f14c064e4ab057128b2",
+      "bytes": 5112294
+    },
+    {
+      "source_archive": "Threshold_Clinical_Value.zip",
+      "archive_member": "Threshold_Clinical_Value/README.md",
+      "destination": "seizeit2_personalization/analyses/edward_followups/three_way/README.md",
+      "sha256": "7a5ea0a37492d0902b641c2cb1897a90ae8d5c3845e5c63dc4753101e5ecaad2",
+      "bytes": 3879
+    },
+    {
+      "source_archive": "Threshold_Clinical_Value.zip",
+      "archive_member": "Threshold_Clinical_Value/analyze.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/three_way/analyze.py",
+      "sha256": "fa6fa193db145aa5098611443ac18468883897582e8188be1b7e920b0b80d215",
+      "bytes": 4363
+    },
+    {
+      "source_archive": "Threshold_Clinical_Value.zip",
+      "archive_member": "Threshold_Clinical_Value/three_way_contrasts.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/three_way/three_way_contrasts.csv",
+      "sha256": "7b7973ce039e1c51406f866c03da3819140c5b47c6d5c31833ce847d415dad1d",
+      "bytes": 5955
+    },
+    {
+      "source_archive": "Threshold_Clinical_Value.zip",
+      "archive_member": "Threshold_Clinical_Value/selected_operating_points.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/three_way/selected_operating_points.csv",
+      "sha256": "836444ac6180aee7ff7dd8f1a352d2b125ab3a761197ccb5ed519424c7f98b05",
+      "bytes": 1334
+    },
+    {
+      "source_archive": "Threshold_Clinical_Value.zip",
+      "archive_member": "Threshold_Clinical_Value/validation.json",
+      "destination": "seizeit2_personalization/analyses/edward_followups/three_way/validation.json",
+      "sha256": "a24bf36e7b9feb815373640cafd78af8d4a964a1642064e52e170d7d2863c9fb",
+      "bytes": 420
+    },
+    {
+      "source_archive": "Threshold_Clinical_Value.zip",
+      "archive_member": "Threshold_Clinical_Value/patient_sweep.csv.gz",
+      "destination": "seizeit2_personalization/analyses/edward_followups/three_way/patient_sweep.csv.gz",
+      "sha256": "6076a9f1e9a2a9ce76fc5d7c173a036617cf77a06fc34f14c064e4ab057128b2",
+      "bytes": 5112294
+    },
+    {
+      "source_archive": "Threshold_Clinical_Value.zip",
+      "archive_member": "Threshold_Clinical_Value/original_shared_budget_comparisons.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/three_way/original_shared_budget_comparisons.csv",
+      "sha256": "dabd25e06f44f2494c7f5bbd03233e9290d3d418deb8d3dd15385c7046ab2898",
+      "bytes": 12245
+    },
+    {
+      "source_archive": "Threshold_Clinical_Value.zip",
+      "archive_member": "Threshold_Clinical_Value/source_manifest.json",
+      "destination": "seizeit2_personalization/analyses/edward_followups/three_way/source_manifest.json",
+      "sha256": "3bfceaef80223df53cd8cb6c555959259d5f20e5667b87c71aaf5dfc09a75e40",
+      "bytes": 11267
+    },
+    {
+      "source_archive": "Heldout_Calibration_PyCharm.zip",
+      "archive_member": "Heldout_Calibration/heldout_calibration.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/heldout/code/heldout_calibration.py",
+      "sha256": "87dddd5638253e880a593cdc6aec2f9698c03f277359e7c74d1e841de31c1a1e",
+      "bytes": 18694
+    },
+    {
+      "source_archive": "Heldout_Calibration_PyCharm.zip",
+      "archive_member": "Heldout_Calibration/test_engineering.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/heldout/code/test_engineering.py",
+      "sha256": "6b228de5c01e845e3406b11d118e15e67616bd4632260055a8c1e4664a2f62ba",
+      "bytes": 1038
+    },
+    {
+      "source_archive": "Heldout_Calibration_PyCharm.zip",
+      "archive_member": "Heldout_Calibration/requirements.txt",
+      "destination": "seizeit2_personalization/analyses/edward_followups/heldout/code/requirements.txt",
+      "sha256": "757bddcc110f672994c1f7873e6fb19140c98c97ebf5ee4c3e90948941ca3485",
+      "bytes": 113
+    },
+    {
+      "source_archive": "Heldout_Calibration_PyCharm.zip",
+      "archive_member": "Heldout_Calibration/PROTOCOL.md",
+      "destination": "seizeit2_personalization/analyses/edward_followups/heldout/code/PROTOCOL.md",
+      "sha256": "1450c92e45151a4cf2f1ecbee1f852c925e6925278e3b4881ce55760b5fdc813",
+      "bytes": 5975
+    },
+    {
+      "source_archive": "Heldout_Calibration_PyCharm.zip",
+      "archive_member": "Heldout_Calibration/README.md",
+      "destination": "seizeit2_personalization/analyses/edward_followups/heldout/code/README.md",
+      "sha256": "c3ae5055feebe612df7c8a4e98b72c478523f0a8429492ef9bed8a76c847974f",
+      "bytes": 4608
+    },
+    {
+      "source_archive": "Heldout_Calibration_Results.zip",
+      "archive_member": "PROTOCOL.md",
+      "destination": "seizeit2_personalization/analyses/edward_followups/heldout/results/PROTOCOL.md",
+      "sha256": "1450c92e45151a4cf2f1ecbee1f852c925e6925278e3b4881ce55760b5fdc813",
+      "bytes": 5975
+    },
+    {
+      "source_archive": "Heldout_Calibration_Results.zip",
+      "archive_member": "command.json",
+      "destination": "seizeit2_personalization/analyses/edward_followups/heldout/results/command.json",
+      "sha256": "71295df2aeee2cc10fcb4af3f717c3dfd85904739b338c936177191a6acb6d01",
+      "bytes": 338
+    },
+    {
+      "source_archive": "Heldout_Calibration_Results.zip",
+      "archive_member": "eligibility.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/heldout/results/eligibility.csv",
+      "sha256": "d6d58db6b870cd261c61d08f039e6a37264239f7c291276459ef62fa7e249550",
+      "bytes": 7057
+    },
+    {
+      "source_archive": "Heldout_Calibration_Results.zip",
+      "archive_member": "manifest.json",
+      "destination": "seizeit2_personalization/analyses/edward_followups/heldout/results/manifest.json",
+      "sha256": "c2d268b383dc6e70e68764c23ab79d33cf81af1ecd502457252f959c44ddb360",
+      "bytes": 26291
+    },
+    {
+      "source_archive": "Heldout_Calibration_Results.zip",
+      "archive_member": "run.log",
+      "destination": "seizeit2_personalization/analyses/edward_followups/heldout/results/run.log",
+      "sha256": "3a40b0ddb2593c3f988d11a24eae3cabc0a2c92f0fc51e5ec5cf6b7e1133c2e5",
+      "bytes": 2787
+    },
+    {
+      "source_archive": "Heldout_Calibration_Results.zip",
+      "archive_member": "reproduction_audit.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/heldout/results/reproduction_audit.csv",
+      "sha256": "7d30d3adf32fe999e068a524ab3a192358287ad994c3888a1cb8a51b3fa950c3",
+      "bytes": 4463
+    },
+    {
+      "source_archive": "Heldout_Calibration_Results.zip",
+      "archive_member": "per_patient.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/heldout/results/per_patient.csv",
+      "sha256": "c1b64ccb1b0ecf055d510745577c79aacbe97584e0cd3cdcd6aa351906d3b46e",
+      "bytes": 193297
+    },
+    {
+      "source_archive": "Heldout_Calibration_Results.zip",
+      "archive_member": "summary.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/heldout/results/summary.csv",
+      "sha256": "513e2a50e58e0f6da3589524ebfc2887bc3083d9a91fa13fa802bed4f4eb4093",
+      "bytes": 4816
+    },
+    {
+      "source_archive": "Heldout_Calibration_Results.zip",
+      "archive_member": "paired_contrasts.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/heldout/results/paired_contrasts.csv",
+      "sha256": "345ee8e1c8ce7110f00b37e8ed4cbd73e01ba960227252241f8c3185c7002c38",
+      "bytes": 7369
+    },
+    {
+      "source_archive": "Heldout_Calibration_Results.zip",
+      "archive_member": "COMPLETE.txt",
+      "destination": "seizeit2_personalization/analyses/edward_followups/heldout/results/COMPLETE.txt",
+      "sha256": "750b62ccb51e3ec2f7e05f8af792ad4c4d24bf480489663f8decc23d38d690f4",
+      "bytes": 56
+    },
+    {
+      "source_archive": "seizeit2_cohort_size_analysis.zip",
+      "archive_member": "COHORT_SIZE_ANALYSIS_REPORT.md",
+      "destination": "seizeit2_personalization/analyses/edward_followups/cohort_size_paired/COHORT_SIZE_ANALYSIS_REPORT.md",
+      "sha256": "1ada2f82b6ddb2e771288e663b38c9dd59835a295bd0184676c501ccf6aeebcd",
+      "bytes": 7293
+    },
+    {
+      "source_archive": "seizeit2_cohort_size_analysis.zip",
+      "archive_member": "cohort_audit.json",
+      "destination": "seizeit2_personalization/analyses/edward_followups/cohort_size_paired/cohort_audit.json",
+      "sha256": "0aa516548585656653c5948ba4d1b93b5d7900a2d637d73f24c6dad74d94f5b2",
+      "bytes": 5771
+    },
+    {
+      "source_archive": "seizeit2_cohort_size_analysis.zip",
+      "archive_member": "cohort_per_patient_averaged.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/cohort_size_paired/cohort_per_patient_averaged.csv",
+      "sha256": "967db29046d35f02573d3e1904d3763b57d0314bb8e9a820d905b11eedb42198",
+      "bytes": 22365
+    },
+    {
+      "source_archive": "seizeit2_cohort_size_analysis.zip",
+      "archive_member": "cohort_per_patient_all_draws.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/cohort_size_paired/cohort_per_patient_all_draws.csv",
+      "sha256": "62c54e8deb60c468ec53ed93bf6dccc5724a96e9b5f7dc0ce5634526b8ae9be5",
+      "bytes": 106058
+    },
+    {
+      "source_archive": "seizeit2_cohort_size_analysis.zip",
+      "archive_member": "patient_slopes.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/cohort_size_paired/patient_slopes.csv",
+      "sha256": "ce02164560e67c867cbc93a3b6c22c31af41cbd78894c7cb63ef3711dbfc60c4",
+      "bytes": 4165
+    },
+    {
+      "source_archive": "seizeit2_cohort_size_analysis.zip",
+      "archive_member": "draw_level_summary.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/cohort_size_paired/draw_level_summary.csv",
+      "sha256": "ba15488c04f2c9cc2e1d3215ede0136fa961a5e68b8ab60021a50dfeb19e040a",
+      "bytes": 1381
+    },
+    {
+      "source_archive": "seizeit2_cohort_size_analysis.zip",
+      "archive_member": "cohort_model_performance.png",
+      "destination": "seizeit2_personalization/analyses/edward_followups/cohort_size_paired/cohort_model_performance.png",
+      "sha256": "6d4e408b64ec095dd2f7a6d938b1f0835345bc13762f995f507eb65f964185f6",
+      "bytes": 95931
+    },
+    {
+      "source_archive": "seizeit2_cohort_size_analysis.zip",
+      "archive_member": "cohort_contrasts.png",
+      "destination": "seizeit2_personalization/analyses/edward_followups/cohort_size_paired/cohort_contrasts.png",
+      "sha256": "60cbc92e515e43953fbd590d9ba75178c823c94edf8a490327e402ed5ab32bc5",
+      "bytes": 106160
+    },
+    {
+      "source_archive": "seizeit2_cohort_size_analysis.zip",
+      "archive_member": "matched_patient_changes.png",
+      "destination": "seizeit2_personalization/analyses/edward_followups/cohort_size_paired/matched_patient_changes.png",
+      "sha256": "15515ca68abdf11f6318b849bfb111a3b9e042ac81aa01792b76cdeb43361a78",
+      "bytes": 125487
+    },
+    {
+      "source_archive": "seizeit2_cohort_size_analysis.zip",
+      "archive_member": "patient_gain_trajectories.png",
+      "destination": "seizeit2_personalization/analyses/edward_followups/cohort_size_paired/patient_gain_trajectories.png",
+      "sha256": "a36747a86fcf3a95f304a5ab690e26189630b7a0413db962f350ad18dbba7f54",
+      "bytes": 103391
+    },
+    {
+      "source_archive": "seizeit2_cohort_size_analysis.zip",
+      "archive_member": "analyze_cohort_sizes.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/cohort_size_paired/analyze_cohort_sizes.py",
+      "sha256": "0626b7360a855dcf11f4ecf5e397eb5cf96cf0cef5319687685ab404023256a0",
+      "bytes": 9566
+    },
+    {
+      "source_archive": "SeizeIT2_BP1_Smooth_Calibration_Code.zip",
+      "archive_member": "Smooth_Calibration/PROTOCOL.md",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/code/PROTOCOL.md",
+      "sha256": "21f1e7a46b9e409d737522b854b6fcb69c0430be845d842664bc00b5e2c2aff1",
+      "bytes": 5079
+    },
+    {
+      "source_archive": "SeizeIT2_BP1_Smooth_Calibration_Code.zip",
+      "archive_member": "Smooth_Calibration/README.md",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/code/README.md",
+      "sha256": "40599c4c7f82de3ac128d01e49d4a2f13034d4c43b38c0d1f80ba8be3c0c4955",
+      "bytes": 2020
+    },
+    {
+      "source_archive": "SeizeIT2_BP1_Smooth_Calibration_Code.zip",
+      "archive_member": "Smooth_Calibration/heldout_calibration.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/code/heldout_calibration.py",
+      "sha256": "87dddd5638253e880a593cdc6aec2f9698c03f277359e7c74d1e841de31c1a1e",
+      "bytes": 18694
+    },
+    {
+      "source_archive": "SeizeIT2_BP1_Smooth_Calibration_Code.zip",
+      "archive_member": "Smooth_Calibration/previous_eligibility.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/code/previous_eligibility.csv",
+      "sha256": "d6d58db6b870cd261c61d08f039e6a37264239f7c291276459ef62fa7e249550",
+      "bytes": 7057
+    },
+    {
+      "source_archive": "SeizeIT2_BP1_Smooth_Calibration_Code.zip",
+      "archive_member": "Smooth_Calibration/previous_manifest.json",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/code/previous_manifest.json",
+      "sha256": "c2d268b383dc6e70e68764c23ab79d33cf81af1ecd502457252f959c44ddb360",
+      "bytes": 26291
+    },
+    {
+      "source_archive": "SeizeIT2_BP1_Smooth_Calibration_Code.zip",
+      "archive_member": "Smooth_Calibration/previous_per_patient.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/code/previous_per_patient.csv",
+      "sha256": "c1b64ccb1b0ecf055d510745577c79aacbe97584e0cd3cdcd6aa351906d3b46e",
+      "bytes": 193297
+    },
+    {
+      "source_archive": "SeizeIT2_BP1_Smooth_Calibration_Code.zip",
+      "archive_member": "Smooth_Calibration/requirements.txt",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/code/requirements.txt",
+      "sha256": "757bddcc110f672994c1f7873e6fb19140c98c97ebf5ee4c3e90948941ca3485",
+      "bytes": 113
+    },
+    {
+      "source_archive": "SeizeIT2_BP1_Smooth_Calibration_Code.zip",
+      "archive_member": "Smooth_Calibration/run_smooth.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/code/run_smooth.py",
+      "sha256": "85f20cb79e6d448d2965cfd5faac423590fb5bfa81bb9c5711fb25b22e3cae2e",
+      "bytes": 22654
+    },
+    {
+      "source_archive": "SeizeIT2_BP1_Smooth_Calibration_Code.zip",
+      "archive_member": "Smooth_Calibration/smooth_tail.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/code/smooth_tail.py",
+      "sha256": "80966878bf868fcfc958635929d208c8a765a53305c7579401e650a6cb99c363",
+      "bytes": 2670
+    },
+    {
+      "source_archive": "SeizeIT2_BP1_Smooth_Calibration_Code.zip",
+      "archive_member": "Smooth_Calibration/summarize_smooth.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/code/summarize_smooth.py",
+      "sha256": "0896c0f80467a9ad869b45ee322cb09d2e30a96da49a2469535c2c9ae5c04ed8",
+      "bytes": 3061
+    },
+    {
+      "source_archive": "SeizeIT2_BP1_Smooth_Calibration_Code.zip",
+      "archive_member": "Smooth_Calibration/test_engineering.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/code/test_engineering.py",
+      "sha256": "6b228de5c01e845e3406b11d118e15e67616bd4632260055a8c1e4664a2f62ba",
+      "bytes": 1038
+    },
+    {
+      "source_archive": "SeizeIT2_BP1_Smooth_Calibration_Code.zip",
+      "archive_member": "Smooth_Calibration/test_smooth.py",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/code/test_smooth.py",
+      "sha256": "b60851ed8308dcec8a4e50a45a93c6438ffc8614054ce02c7dce42c373c16d9e",
+      "bytes": 1814
+    },
+    {
+      "source_archive": "BP1_Smooth_Calibration_Results.zip",
+      "archive_member": "PROTOCOL.md",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/results/PROTOCOL.md",
+      "sha256": "21f1e7a46b9e409d737522b854b6fcb69c0430be845d842664bc00b5e2c2aff1",
+      "bytes": 5079
+    },
+    {
+      "source_archive": "BP1_Smooth_Calibration_Results.zip",
+      "archive_member": "command.json",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/results/command.json",
+      "sha256": "299563005e02ff9709a83b135c40950b329e5d2befcd2130a72230be7037c987",
+      "bytes": 340
+    },
+    {
+      "source_archive": "BP1_Smooth_Calibration_Results.zip",
+      "archive_member": "manifest.json",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/results/manifest.json",
+      "sha256": "fd3e08ee7af2dabc107a04a6d5bcb7e0802d6427a04532e0a421a89608c37084",
+      "bytes": 27708
+    },
+    {
+      "source_archive": "BP1_Smooth_Calibration_Results.zip",
+      "archive_member": "run.log",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/results/run.log",
+      "sha256": "c24930156f3ac802d6c24a2b02947718e93d45f337bfc9e435cc9445f1f9a70f",
+      "bytes": 2812
+    },
+    {
+      "source_archive": "BP1_Smooth_Calibration_Results.zip",
+      "archive_member": "eligibility.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/results/eligibility.csv",
+      "sha256": "d56dfe4ccec3e38635f25d64fb0a3bb9954e734855f53f50662ee1e1899e4d04",
+      "bytes": 7304
+    },
+    {
+      "source_archive": "BP1_Smooth_Calibration_Results.zip",
+      "archive_member": "reproduction_audit.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/results/reproduction_audit.csv",
+      "sha256": "7d30d3adf32fe999e068a524ab3a192358287ad994c3888a1cb8a51b3fa950c3",
+      "bytes": 4463
+    },
+    {
+      "source_archive": "BP1_Smooth_Calibration_Results.zip",
+      "archive_member": "fit_diagnostics.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/results/fit_diagnostics.csv",
+      "sha256": "7450ce56a1c371ab42f83818593dca9fc074454a690c0b074840c25cd73c9c4a",
+      "bytes": 80236
+    },
+    {
+      "source_archive": "BP1_Smooth_Calibration_Results.zip",
+      "archive_member": "tail_knots.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/results/tail_knots.csv",
+      "sha256": "7853d7b6e3df507df23af85b5763482f0cf46a3d27f3a004593261a5a5ef8bac",
+      "bytes": 294690
+    },
+    {
+      "source_archive": "BP1_Smooth_Calibration_Results.zip",
+      "archive_member": "per_patient.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/results/per_patient.csv",
+      "sha256": "8476102252931fae586230a5ab7ae997e977a486673ded1d6818a8fcea23e525",
+      "bytes": 606617
+    },
+    {
+      "source_archive": "BP1_Smooth_Calibration_Results.zip",
+      "archive_member": "summary.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/results/summary.csv",
+      "sha256": "e530054eb847d84a09adcf112b80b79dcd3067392302e3a01b0ddb9e6ec89830",
+      "bytes": 15695
+    },
+    {
+      "source_archive": "BP1_Smooth_Calibration_Results.zip",
+      "archive_member": "paired_contrasts.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/results/paired_contrasts.csv",
+      "sha256": "e1099ee0322c15bff9b8d08d2d5cd1da08e58bf32f91c46d6aafa472567742f1",
+      "bytes": 56736
+    },
+    {
+      "source_archive": "BP1_Smooth_Calibration_Results.zip",
+      "archive_member": "fit_coverage.csv",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/results/fit_coverage.csv",
+      "sha256": "1acd8ec9325759fd316afbd9c94cffe3fb702fa6d2f5fc70640f9a1574f023a0",
+      "bytes": 3797
+    },
+    {
+      "source_archive": "BP1_Smooth_Calibration_Results.zip",
+      "archive_member": "COMPLETE.txt",
+      "destination": "seizeit2_personalization/analyses/edward_followups/smooth_calibration/results/COMPLETE.txt",
+      "sha256": "750b62ccb51e3ec2f7e05f8af792ad4c4d24bf480489663f8decc23d38d690f4",
+      "bytes": 56
+    }
+  ]
+}

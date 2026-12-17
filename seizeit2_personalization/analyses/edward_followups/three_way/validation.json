@@ -1,0 +1,13 @@
+{
+  "source_sha256": "6076a9f1e9a2a9ce76fc5d7c173a036617cf77a06fc34f14c064e4ab057128b2",
+  "n_patients": 43,
+  "n_seizures": 451,
+  "sweep_rows": 275372,
+  "bootstrap_seed": 0,
+  "resamples": 10000,
+  "verified_original_contrasts": 12,
+  "verified_shared_generic_points": 6,
+  "paired_additivity_checked": true,
+  "denominator": "recorded test hours",
+  "status": "post hoc; no new raw score sweep or model retraining"
+}

@@ -1,0 +1,21 @@
+{
+  "old_grid_rows_reproduced": 149984,
+  "old_grid_checks": {
+    "n_detected": true,
+    "n_false_alarms": true,
+    "n_neutral_straddle_alarms": true,
+    "sensitivity": true,
+    "fa_per_24h": true,
+    "cutoff": true
+  },
+  "original_anchor_patient_rows": 774,
+  "anchor_checks": {
+    "n_detected": true,
+    "n_false_alarms": true,
+    "n_neutral_straddle_alarms": true,
+    "sensitivity": true,
+    "fa_per_24h": true,
+    "cutoff": true
+  },
+  "historical_aggregate_points_verified": 18
+}

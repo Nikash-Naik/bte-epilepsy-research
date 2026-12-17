@@ -1,0 +1,192 @@
+{
+  "provenance": {
+    "source": "User-supplied bte-epilepsy-research-main (7).zip, snapshot 2026-11-18",
+    "protocol": "prereg-v1.2-cs",
+    "primary": "prereg-v1.1",
+    "patient_count": 43,
+    "per_size_draw_count": {
+      "10": 5,
+      "25": 5,
+      "50": 5,
+      "100": 1
+    },
+    "subset_files": 15,
+    "n_rows": 688,
+    "complete_nesting": true,
+    "subject_to_same_fixed_w": 1
+  },
+  "mean_by_size": {
+    "10": {
+      "generic": 0.7643463598855021,
+      "personalized": 0.8402801217515508,
+      "background_only": 0.7908299852232336,
+      "gain": 0.07593376186604839,
+      "own_seizure": 0.04945013652831706,
+      "background_gain": 0.026483625337731322
+    },
+    "25": {
+      "generic": 0.7828090191616022,
+      "personalized": 0.8425627476115509,
+      "background_only": 0.8093678438130637,
+      "gain": 0.05975372844994882,
+      "own_seizure": 0.0331949037984873,
+      "background_gain": 0.02655882465146152
+    },
+    "50": {
+      "generic": 0.798879402162122,
+      "personalized": 0.846110275796806,
+      "background_only": 0.8173595655027804,
+      "gain": 0.04723087363468397,
+      "own_seizure": 0.028750710294025573,
+      "background_gain": 0.018480163340658398
+    },
+    "100": {
+      "generic": 0.8166222229941705,
+      "personalized": 0.8497635595247028,
+      "background_only": 0.8247065012317686,
+      "gain": 0.033141336530532375,
+      "own_seizure": 0.025057058292934205,
+      "background_gain": 0.008084278237598176
+    }
+  },
+  "paired_10_vs_100": {
+    "generic": {
+      "mean_change_100_minus_10": 0.05227586310866819,
+      "95pct_patient_bootstrap_ci": [
+        0.03359520173151366,
+        0.07092698915052949
+      ],
+      "n_increased": 37,
+      "n_decreased": 6,
+      "median_change": 0.044529770816994274
+    },
+    "personalized": {
+      "mean_change_100_minus_10": 0.009483437773152163,
+      "95pct_patient_bootstrap_ci": [
+        -0.0007786123487013972,
+        0.019520205106603013
+      ],
+      "n_increased": 30,
+      "n_decreased": 13,
+      "median_change": 0.009120794010081368
+    },
+    "background_only": {
+      "mean_change_100_minus_10": 0.03387651600853504,
+      "95pct_patient_bootstrap_ci": [
+        0.01914638507763013,
+        0.04787763585646911
+      ],
+      "n_increased": 37,
+      "n_decreased": 6,
+      "median_change": 0.037288973377706425
+    },
+    "gain": {
+      "mean_change_100_minus_10": -0.042792425335516006,
+      "95pct_patient_bootstrap_ci": [
+        -0.05895814610418532,
+        -0.026929220478461198
+      ],
+      "n_increased": 6,
+      "n_decreased": 37,
+      "median_change": -0.042524631228389766
+    },
+    "own_seizure": {
+      "mean_change_100_minus_10": -0.02439307823538286,
+      "95pct_patient_bootstrap_ci": [
+        -0.03499685112969921,
+        -0.014364887490263191
+      ],
+      "n_increased": 9,
+      "n_decreased": 34,
+      "median_change": -0.020203534100493248
+    },
+    "background_gain": {
+      "mean_change_100_minus_10": -0.018399347100133138,
+      "95pct_patient_bootstrap_ci": [
+        -0.03326664222464805,
+        -0.0024306371661574466
+      ],
+      "n_increased": 14,
+      "n_decreased": 29,
+      "median_change": -0.011046138306805254
+    }
+  },
+  "correlations_caution_mathematical_coupling": {
+    "10": {
+      "spearman_generic_vs_gain": -0.5385080036242826,
+      "descriptive_p": 0.00019524798851339121,
+      "pearson_generic_vs_gain": -0.421403510150102
+    },
+    "25": {
+      "spearman_generic_vs_gain": -0.473421926910299,
+      "descriptive_p": 0.0013440179726161231,
+      "pearson_generic_vs_gain": -0.3948462991087422
+    },
+    "50": {
+      "spearman_generic_vs_gain": -0.46753246753246747,
+      "descriptive_p": 0.0015716568473300447,
+      "pearson_generic_vs_gain": -0.42018163374350337
+    },
+    "100": {
+      "spearman_generic_vs_gain": -0.3304137722742374,
+      "descriptive_p": 0.030463764452921233,
+      "pearson_generic_vs_gain": -0.4380063719758066
+    }
+  },
+  "sensitivity_exclusions": {
+    "all": {
+      "n_patients": 43,
+      "gain_by_cohort_size": {
+        "10": 0.07593376186604839,
+        "25": 0.05975372844994882,
+        "50": 0.04723087363468397,
+        "100": 0.033141336530532375
+      },
+      "generic_10_to_100": 0.052275863108668386,
+      "personalized_10_to_100": 0.009483437773152081,
+      "gain_change_10_to_100": -0.04279242533551601
+    },
+    "sub-051": {
+      "n_patients": 42,
+      "gain_by_cohort_size": {
+        "10": 0.0869788635909323,
+        "25": 0.07212470632994379,
+        "50": 0.06098145023958278,
+        "100": 0.045661060346388
+      },
+      "generic_10_to_100": 0.05088050506067854,
+      "personalized_10_to_100": 0.009562701816134167,
+      "gain_change_10_to_100": -0.04131780324454431
+    },
+    "sub-022": {
+      "n_patients": 42,
+      "gain_by_cohort_size": {
+        "10": 0.06988072257659093,
+        "25": 0.052783604438003416,
+        "50": 0.0395678327993396,
+        "100": 0.023772469513837994
+      },
+      "generic_10_to_100": 0.055420800570430084,
+      "personalized_10_to_100": 0.009312547507677182,
+      "gain_change_10_to_100": -0.046108253062752944
+    },
+    "sub-051,sub-022": {
+      "n_patients": 41,
+      "gain_by_cohort_size": {
+        "10": 0.08104758192185112,
+        "25": 0.06528631046112154,
+        "50": 0.053466885886422656,
+        "100": 0.03636904349552681
+      },
+      "generic_10_to_100": 0.05406811519106913,
+      "personalized_10_to_100": 0.009389576764744834,
+      "gain_change_10_to_100": -0.044678538426324306
+    }
+  },
+  "patient_trend": {
+    "n_patients_with_negative_gain_slope": 37,
+    "n_patients_with_positive_generic_slope": 37,
+    "n_patients_with_positive_personalized_slope": 29,
+    "n_patients_with_negative_own_seizure_slope": 34
+  }
+}
